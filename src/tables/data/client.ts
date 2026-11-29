@@ -5,6 +5,7 @@
 import { getProductionSupabaseClient } from '../../production/supabaseClient';
 import { toTablesError } from '../domain/errors';
 import type { AnalyticsResult } from '../domain/analytics';
+import type { ReportResult } from '../domain/reportTypes';
 import type { BrandKitLite, PublicPagesConfig } from '../domain/publicPages';
 import type { CustomAnswer, Problem, Shift, VenueDetail, VenueDraft, VenueSummary, WaitlistEntry } from '../domain/types';
 
@@ -92,6 +93,9 @@ export interface AnalyticsMore {
 }
 export const analyticsMore = (venueId: string, from: string, to: string) =>
   rpc<AnalyticsMore>('tables_analytics_more', { p_venue_id: venueId, p_from: from, p_to: to });
+/** Owner reports (daily, weekly, monthly): aggregates only, viewer and up (never hosts). */
+export const report = (venueId: string, from: string, to: string) =>
+  rpc<ReportResult>('tables_report', { p_venue_id: venueId, p_from: from, p_to: to });
 
 // ---------- Host ----------
 export const getShift = (venueId: string, date: string) => rpc<Shift>('tables_shift', { p_venue_id: venueId, p_service_date: date });

@@ -1394,6 +1394,9 @@ isOneToOne: false
 "tables_reminder_list":
 { Args: { "p_service_date": string,"p_venue_id": string }; Returns: Json
                            },
+"tables_report":
+{ Args: { "p_from": string,"p_to": string,"p_venue_id": string }; Returns: Json
+                           },
 "tables_reservation_detail":
 { Args: { "p_reservation_id": string }; Returns: Json
                            },
