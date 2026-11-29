@@ -91,13 +91,17 @@ test('the owner reads the daily, weekly and monthly reports, downloads a CSV and
   await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1);
 
   // A week back and forth; the month report starts on the first.
+  const period = page.getByTestId('report-period');
   await page.getByRole('radio', { name: 'שבוע' }).click();
-  const lastWeek = await page.getByTestId('report-period').textContent();
+  await expect(page).toHaveURL(/kind=week/);
+  await expect(period).toHaveText(/^\d{1,2}\.\d{1,2}(\.\d{4})?–\d{1,2}\.\d{1,2}\.\d{4}$/);
+  const lastWeek = (await period.textContent())!;
   await page.getByRole('button', { name: 'התקופה הקודמת' }).click();
-  await expect(page.getByTestId('report-period')).not.toHaveText(lastWeek!);
+  await expect(period).not.toHaveText(lastWeek);
   await page.getByRole('button', { name: 'לשבוע האחרון' }).click();
-  await expect(page.getByTestId('report-period')).toHaveText(lastWeek!);
+  await expect(period).toHaveText(lastWeek);
   await page.getByRole('radio', { name: 'חודש' }).click();
+  await expect(period).toHaveText(/^[א-ת]+ \d{4}$/);
   await expect(page.getByTestId('report-body')).toBeVisible();
   await check(page, 'owner-month-desktop');
   expect(problems).toEqual([]);
