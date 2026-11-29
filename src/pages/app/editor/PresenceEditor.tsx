@@ -51,7 +51,7 @@ function Row({ link, index, count, onChange, onRemove, onMove }: { link: Presenc
         <span className="min-w-0 flex-1 text-sm font-semibold">{name}</span>
         {link.sample && <Badge tone="amber">לדוגמה · לא פעיל</Badge>}
         <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-          <input type="checkbox" className="h-4 w-4 accent-[#E96B3D]" checked={link.enabled} onChange={(e) => onChange({ ...link, enabled: e.target.checked })} />
+          <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={link.enabled} onChange={(e) => onChange({ ...link, enabled: e.target.checked })} />
           מוצג
         </label>
         <span className="flex">

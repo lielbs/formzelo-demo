@@ -114,7 +114,8 @@ button, a, summary, [role="button"], [role="radio"], [role="tab"], [role="menuit
   --fz-dock-ring: #ffffff;
 }
 html.fz-dark {
-  --fz-glass-bg: rgb(30 38 49 / 0.66);
+  /* Dense enough that labels stay readable over a light preview scrolling underneath. */
+  --fz-glass-bg: rgb(26 32 42 / 0.86);
   --fz-glass-edge: rgb(255 255 255 / 0.14);
   --fz-glass-line: rgb(255 255 255 / 0.08);
   --fz-glass-shadow: 0 12px 34px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
@@ -458,3 +459,181 @@ html.fz-dark :is(.text-violet-900):not(:is(.fz, .fz-light, .fz-phone-frame) *) {
 html.fz-dark :is(.border-orange-300):not(:is(.fz, .fz-light, .fz-phone-frame) *) { border-color: rgb(233 107 61 / 0.45); }
 /* Dark badges (e.g. "completed") stay quiet in dark mode instead of becoming bright keys. */
 html.fz-dark .fz-badge-dark.bg-midnight { background-color: rgb(255 255 255 / 0.1); color: rgb(var(--fz-ink)); }
+/* Translucent and in-between shades of the same tints (e.g. the "needs review" note in New form):
+ * without these a light box kept its pale fill under light-on-dark text and could not be read. */
+html.fz-dark :is(.bg-amber-50\/50, .bg-amber-50\/60, .bg-amber-50\/70):not(:is(.fz, .fz-light, .fz-phone-frame) *) { background-color: rgb(245 158 11 / 0.13); }
+html.fz-dark :is(.bg-teal-50\/50, .bg-teal-50\/60):not(:is(.fz, .fz-light, .fz-phone-frame) *) { background-color: rgb(47 160 133 / 0.14); }
+html.fz-dark :is(.bg-sky-50\/50):not(:is(.fz, .fz-light, .fz-phone-frame) *) { background-color: rgb(14 165 233 / 0.12); }
+html.fz-dark :is(.bg-red-100):not(:is(.fz, .fz-light, .fz-phone-frame) *) { background-color: rgb(239 68 68 / 0.18); }
+html.fz-dark :is(.bg-white\/85, .bg-white\/95):not(:is(.fz, .fz-light, .fz-phone-frame) *) { background-color: rgb(var(--fz-surface) / 0.92); }
+html.fz-dark :is(.text-amber-600):not(:is(.fz, .fz-light, .fz-phone-frame) *) { color: #f5c46b; }
+html.fz-dark :is(.text-amber-800\/80):not(:is(.fz, .fz-light, .fz-phone-frame) *) { color: rgb(245 196 107 / 0.85); }
+html.fz-dark :is(.text-teal-800, .text-teal-900\/80):not(:is(.fz, .fz-light, .fz-phone-frame) *) { color: #63d1b6; }
+html.fz-dark :is(.border-red-300):not(:is(.fz, .fz-light, .fz-phone-frame) *) { border-color: rgb(239 68 68 / 0.42); }
+html.fz-dark :is(.border-teal-300):not(:is(.fz, .fz-light, .fz-phone-frame) *) { border-color: rgb(47 160 133 / 0.45); }
+html.fz-dark :is(.ring-amber-200, .ring-amber-300):not(:is(.fz, .fz-light, .fz-phone-frame) *) { --tw-ring-color: rgb(245 158 11 / 0.45); }
+
+/* =====================================================================================
+ * iOS foundations (docs/IOS_PREMIUM_PLAN_2026-11.md, stage 1)
+ * ===================================================================================== */
+
+/* viewport-fit=cover lets the page reach under the sensor housing in landscape: pad the sides.
+ * (Fixed bars and sheets pad themselves; the bottom inset is in --fz-tabbar and in each sheet.) */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Fields at 16px on touch screens: below that, iPhone zooms the page in on focus and the screen jumps.
+ * Customer flows (.fz) and their previews keep the business's own type. */
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(:is(.fz, .fz-phone-frame) *) {
+    font-size: 16px !important;
+  }
+}
+
+/* Taps behave like an app: no accidental text selection on controls, and an inner list or sheet
+ * that reaches its end does not drag the whole page with it. */
+:is(button, summary, [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"]) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html { overscroll-behavior-x: none; }
+:is([role="dialog"], [role="dialog"] .overflow-y-auto, .fz-tabs, .fz-phone-frame, .hs-sheet, .hs-panel) {
+  overscroll-behavior: contain;
+}
+
+/* The iPhone's own typeface (San Francisco, with its Hebrew) for the staff app on Apple devices.
+ * Customer forms, guest pages and their previews keep the font the business chose. */
+@supports (font: -apple-system-body) {
+  :is(.fz-app, .fz-tables) {
+    font-family: -apple-system, system-ui, var(--fz-font), sans-serif;
+  }
+  :is(.fz-app, .fz-tables) :is(.fz-guest, .fz-phone-frame, .fz-light) {
+    font-family: var(--fz-font), Rubik, system-ui, sans-serif;
+  }
+}
+
+/* iOS text sizes on phones: subheadline 15/20 and body 17/22 instead of the web's 14 and 16
+ * (captions stay 12/16; page titles are 34/41 large titles in PageHeader). */
+@media (max-width: 639px) {
+  .fz-app .text-sm:not(:is(.fz, .fz-phone-frame, .fz-guest, .fz-light) *) { font-size: 15px; line-height: 20px; }
+  .fz-app .text-base:not(:is(.fz, .fz-phone-frame, .fz-guest, .fz-light) *) { font-size: 17px; line-height: 22px; }
+}
+
+/* =====================================================================================
+ * iOS navigation (stage 2): navigation bar, screen motion, keyboard, pull to refresh
+ * ===================================================================================== */
+
+/* The bar is clear while the large title shows, and turns to glass with a hairline once the
+ * title has scrolled under it (UINavigationBar's scroll-edge appearance). */
+.fz-navbar { transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.fz-navbar:not([data-collapsed]) {
+  background: rgb(var(--fz-cloud));
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.fz-navtitle { opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease; }
+.fz-navbar[data-collapsed] .fz-navtitle { opacity: 1; transform: none; }
+/* With trailing actions (an editor's "פרסום"), the title takes the room between both ends. */
+.fz-navbar:has(.fz-navslot:not(:empty)) .fz-navtitle { position: static; flex: 1 1 0; min-width: 0; padding-inline: 6px; }
+.fz-navback { color: rgb(var(--fz-orange-700)); font-weight: 400; letter-spacing: -0.01em; }
+.fz-navback:active { opacity: 0.45; }
+.fz-navback:focus-visible { outline: 2px solid rgb(var(--fz-orange)); outline-offset: 2px; }
+html.fz-dark .fz-navback { color: #f4a07c; }
+
+/* Full-screen editors (the form studio): no tab bar, so only the home indicator needs room. */
+@media (max-width: 1023px) { :root:has(.fz-app[data-full]) { --fz-tabbar: env(safe-area-inset-bottom, 0px); } }
+
+/* Old in-page "← back" links: the bar carries the way back on phones and tablets. */
+@media (max-width: 1023px) { .fz-crumb { display: none !important; } }
+
+/* Screen motion on phones and tablets. In Hebrew the stack grows from the left: a pushed screen
+ * slides in from the left edge, and going back slides the parent in from the right. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+  .fz-route[data-dir="push"] { animation: fz-push-in 0.34s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+  .fz-route[data-dir="pop"] { animation: fz-pop-in 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+  .fz-route[data-dir="tab"] { animation: fz-tab-in 0.16s ease-out backwards; }
+  @keyframes fz-push-in { from { opacity: 0.6; transform: translateX(-34%); } to { opacity: 1; transform: none; } }
+  @keyframes fz-pop-in { from { opacity: 0.6; transform: translateX(22%); } to { opacity: 1; transform: none; } }
+  @keyframes fz-tab-in { from { opacity: 0.4; } to { opacity: 1; } }
+  [dir="ltr"] .fz-route[data-dir="push"] { animation-name: fz-push-in-ltr; }
+  [dir="ltr"] .fz-route[data-dir="pop"] { animation-name: fz-pop-in-ltr; }
+  @keyframes fz-push-in-ltr { from { opacity: 0.6; transform: translateX(34%); } to { opacity: 1; transform: none; } }
+  @keyframes fz-pop-in-ltr { from { opacity: 0.6; transform: translateX(-22%); } to { opacity: 1; transform: none; } }
+}
+
+/* While the keyboard is up, the tab bar steps aside and nothing reserves room for it. */
+@media (pointer: coarse) and (max-width: 1023px) {
+  html.fz-kb .fz-dock { opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease; }
+  html.fz-kb .fz-dock > * { pointer-events: none; }
+  html.fz-kb:has(.fz-app) { --fz-tabbar: 0px; }
+}
+
+/* Pull to refresh (installed app only): the page follows the finger and the spinner shows above it. */
+html.fz-pull-ptr { overscroll-behavior-y: none; }
+html.fz-pulling :is(.fz-app-main, #shift-main) { transform: translateY(var(--fz-pull, 0px)); }
+.fz-ptr {
+  position: fixed; inset-inline: 0; z-index: 35; display: flex; justify-content: center;
+  top: calc(env(safe-area-inset-top) + var(--fz-ptr-bar, 52px) + var(--fz-pull, 0px) / 2 - 14px);
+  color: rgb(var(--fz-ink-muted)); pointer-events: none;
+}
+/* =====================================================================================
+ * iOS components (stage 3)
+ * ===================================================================================== */
+
+/* Switch: an on/off setting is a switch, not a tick box. A real checkbox (role="switch") underneath,
+ * so the keyboard, screen readers and forms keep working; the thumb travels to the end of the line. */
+input.fz-switch {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; margin: 0;
+  width: 51px; height: 31px; border-radius: 999px; cursor: pointer;
+  background: rgb(120 120 128 / 0.2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04);
+  transition: background-color 0.22s ease;
+}
+input.fz-switch::before {
+  content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16);
+  transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+input.fz-switch:checked { background: rgb(var(--fz-orange-600)); }
+input.fz-switch:checked::before { transform: translateX(20px); }
+[dir="rtl"] input.fz-switch:checked::before { transform: translateX(-20px); }
+input.fz-switch:focus-visible { outline: 2px solid rgb(var(--fz-orange)); outline-offset: 2px; }
+input.fz-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+html.fz-dark input.fz-switch { background: rgb(120 120 128 / 0.36); }
+html.fz-dark input.fz-switch:checked { background: #e2733f; }
+@media (prefers-reduced-motion: reduce) { input.fz-switch, input.fz-switch::before { transition: none; } }
+
+/* Dialogs on phones: a sheet from the bottom with a grabber, medium or full height (Modal in ui.tsx). */
+.fz-grabber { margin: 7px auto 0; height: 5px; width: 36px; border-radius: 999px; background: rgb(var(--fz-ink) / 0.18); }
+@media (max-width: 639px) {
+  .fz-modal-sheet {
+    margin: auto 0 0 !important; width: 100% !important; max-width: none !important;
+    border-radius: 14px 14px 0 0 !important; max-height: calc(100dvh - env(safe-area-inset-top) - 10px) !important;
+    transition: height 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .fz-modal-sheet[data-detent="medium"] { height: 62dvh; }
+  .fz-modal-sheet[data-detent="large"] { max-height: calc(100dvh - env(safe-area-inset-top) - 10px); }
+  .fz-modal-sheet > :last-child { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .fz-modal-sheet .fz-modal-foot > * { flex: 1 1 0; min-height: 50px; }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  /* "backwards", not "both": a finished animation must not pin the transform the drag sets. */
+  .fz-modal-sheet { animation: fz-sheet-up 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+  @keyframes fz-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .fz-modal-sheet { animation: fz-modal-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  @keyframes fz-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+}
+
+/* "Formangle on the home screen" card (src/components/InstallCard.tsx). */
+.fz-install-step {
+  display: inline-flex; height: 24px; width: 24px; flex: none; align-items: center; justify-content: center;
+  border-radius: 999px; background: rgb(var(--fz-ink) / 0.07); font-size: 13px; font-weight: 700; color: rgb(var(--fz-ink));
+}
+
+.fz-ptr-spin { animation: fz-ptr-spin 0.8s steps(8) infinite; }
+@keyframes fz-ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .fz-ptr-spin { animation-duration: 2.4s; } }

@@ -37,7 +37,7 @@ export function VenueOverview() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-5 min-w-0">
-        <Link to="/app/tables" className="text-sm text-ink-muted hover:text-ink">← כל המקומות</Link>
+        <Link to="/app/tables" className="fz-crumb text-sm text-ink-muted hover:text-ink">← כל המקומות</Link>
         <h1 className="mt-1 break-words text-[28px] font-bold leading-tight tracking-tight text-ink">{venue.name}</h1>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
           <Badge tone={venue.status === 'published' ? 'teal' : venue.status === 'paused' ? 'amber' : 'neutral'}>

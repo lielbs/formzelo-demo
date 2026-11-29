@@ -11,7 +11,7 @@ export function PresetPreview({ theme, tall = false }: { theme: WorkflowTheme; t
       <div className={`relative overflow-hidden ${tall ? 'h-[120px]' : 'h-[68px]'}`} style={{ background: 'var(--fz-hero-bg)', color: 'var(--fz-hero-text)' }}>
         <SignatureMark theme={theme} letter={s.title} />
         <div className={tall ? 'relative p-4' : 'relative p-2.5'}>
-          <p className={tall ? 'text-[11px] opacity-75' : 'text-[9px] opacity-75'}>{s.eyebrow}</p>
+          <p className={tall ? 'text-[11px] font-medium opacity-90' : 'text-[9px] font-semibold opacity-90'}>{s.eyebrow}</p>
           <p className={`fz-display mt-0.5 leading-tight ${tall ? 'text-[22px]' : 'text-[15px]'}`}>{s.title}</p>
         </div>
       </div>

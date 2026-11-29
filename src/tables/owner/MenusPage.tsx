@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useToast } from '../../components/Toast';
 import { Button, EmptyState, ErrorState, FieldLabel, Input, Spinner } from '../../components/ui';
+import { useNavBack } from '../../components/NavBar';
 import { createMenu, getVenue, listMenus, saveMenu, soldOutToday } from '../data/client';
 import type { TablesError } from '../domain/errors';
 import { cloneWithNewIds } from '../domain/menuEdit';
@@ -14,6 +15,7 @@ export function MenusPage() {
   const { venueId = '' } = useParams();
   const toast = useToast();
   const venue = useLoad(() => getVenue(venueId), [venueId], 'venue');
+  useNavBack(venue.data ? { label: venue.data.name } : null);
   const menus = useLoad(() => listMenus(venueId), [venueId], 'menus');
   const sold = useLoad(() => soldOutToday(venueId).catch(() => ({} as Record<string, string[]>)), [venueId], 'menu-sold-out');
   const [soldLocal, setSoldLocal] = useState<Record<string, string[]>>({});
@@ -24,7 +26,7 @@ export function MenusPage() {
   const current = menus.data.find((m) => m.id === selected) ?? menus.data[0] ?? null;
   return (
     <div className="mx-auto max-w-6xl">
-      <Link to={`/app/tables/${venueId}`} className="text-sm text-ink-muted hover:text-ink">← {venue.data.name}</Link>
+      <Link to={`/app/tables/${venueId}`} className="fz-crumb text-sm text-ink-muted hover:text-ink">← {venue.data.name}</Link>
       <div className="mb-5 mt-1 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">תפריטים</h1>

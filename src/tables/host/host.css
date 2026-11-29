@@ -150,7 +150,8 @@ html.fz-dark .fz-tables {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hs-sheet { animation: hs-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  /* backwards: a finished entry must not pin the transform that the drag-to-close sets. */
+  .hs-sheet { animation: hs-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   @keyframes hs-sheet-in { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {

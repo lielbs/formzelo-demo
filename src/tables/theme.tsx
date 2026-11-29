@@ -6,6 +6,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cx } from '../components/ui';
+import { forceStatusBar } from '../lib/statusBar';
 import './tables.css';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -51,10 +52,11 @@ export function useStaffTheme() {
   const t = useThemePref();
   useEffect(() => {
     const html = document.documentElement;
-    if (!t.dark) return;
+    const restoreBar = forceStatusBar(t.dark);
+    if (!t.dark) return restoreBar;
     darkUsers++;
     html.classList.add('fz-dark');
-    return () => { darkUsers--; if (darkUsers <= 0) { darkUsers = 0; html.classList.remove('fz-dark'); } };
+    return () => { restoreBar(); darkUsers--; if (darkUsers <= 0) { darkUsers = 0; html.classList.remove('fz-dark'); } };
   }, [t.dark]);
   return t;
 }

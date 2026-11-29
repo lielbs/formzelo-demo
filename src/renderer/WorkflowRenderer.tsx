@@ -19,6 +19,7 @@ import { computePrice } from '../engine/pricing';
 import { validateFields, type FieldErrors } from '../engine/validation';
 import { focusPosition, focusScreens } from '../engine/focus';
 import { ThemeScope } from '../theme/ThemeScope';
+import { useKeyboardInset } from '../lib/useKeyboardInset';
 import { recommendTheme } from '../theme/resolver';
 import { fieldDomId, FieldInput } from './FieldInput';
 import { DigitalPresence } from './presence';
@@ -83,6 +84,8 @@ export function WorkflowRenderer({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [previewNotice, setPreviewNotice] = useState(false);
+  // The "continue" bar rides just above the phone keyboard on the live form.
+  useKeyboardInset(mode === 'live');
   const [payNow, setPayNow] = useState(true);
   const [availability, setAvailability] = useState<Record<string, SlotAvailability> | undefined>();
   const [usage, setUsage] = useState<OptionUsage | undefined>();
@@ -380,6 +383,16 @@ export function WorkflowRenderer({
             e.preventDefault();
             if (isSummary) void submit();
             else goNext();
+          }}
+          // The keyboard's "הבא" (Enter in a one-line field) moves to the next field, like an iOS
+          // form; on the step's last field it continues, through the submit above.
+          onKeyDown={(e) => {
+            const t = e.target as HTMLInputElement;
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || t.tagName !== 'INPUT' || ['checkbox', 'radio', 'submit', 'button'].includes(t.type)) return;
+            const fields = [...e.currentTarget.querySelectorAll<HTMLElement>('input:not([type="hidden"]):not([disabled]), select, textarea')]
+              .filter((el) => el.offsetParent !== null && !['checkbox', 'radio', 'file'].includes((el as HTMLInputElement).type));
+            const next = fields[fields.indexOf(t) + 1];
+            if (next) { e.preventDefault(); next.focus(); }
           }}
         >
           <div className="fz-card fz-pad">

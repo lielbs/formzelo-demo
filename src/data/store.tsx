@@ -6,6 +6,7 @@ import { getProductionSupabaseClient } from '../production/supabaseClient';
 import { useAuth } from '../auth/AuthProvider';
 import { PageLoader } from '../components/ui';
 import { onClearLoadCache } from '../lib/loadCache';
+import { onRefresh } from '../lib/refresh';
 
 interface RepoState {
   repo: FormangleRepository;
@@ -61,6 +62,9 @@ export function RepoProvider({ children }: { children: ReactNode }) {
       unsubscribe();
     };
   }, [repository]);
+
+  // Pull to refresh reloads every query on screen (they all follow the revision).
+  useEffect(() => onRefresh(() => setRevision((r) => r + 1)), []);
 
   useEffect(() => {
     let cancelled = false;

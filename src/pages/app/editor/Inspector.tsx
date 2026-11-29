@@ -571,7 +571,7 @@ export function CompletionInspector({ config, update }: { config: WorkflowConfig
       )}
       {(c.mode === 'fixed' || c.mode === 'calculated') && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-[#E96B3D]" checked={Boolean(c.allowPayLater)} onChange={(e) => setC({ allowPayLater: e.target.checked })} />
+          <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={Boolean(c.allowPayLater)} onChange={(e) => setC({ allowPayLater: e.target.checked })} />
           לאפשר ללקוח לבחור ״תשלום מאוחר יותר״
         </label>
       )}
@@ -618,7 +618,7 @@ export function CompletionInspector({ config, update }: { config: WorkflowConfig
 
       <div className="border-t border-cloud-200 pt-4">
         <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" className="h-4 w-4 accent-[#E96B3D]" checked={config.pricing.enabled} onChange={(e) => update((d) => void (d.pricing.enabled = e.target.checked))} />
+          <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={config.pricing.enabled} onChange={(e) => update((d) => void (d.pricing.enabled = e.target.checked))} />
           חישוב מחיר ללקוח
         </label>
         {needsPrice && !config.pricing.enabled && <p className="mt-1 text-xs text-amber-700">אופן הסיום הזה מבוסס על סכום מחושב — הפעילו חישוב מחיר.</p>}

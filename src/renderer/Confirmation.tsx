@@ -1,5 +1,6 @@
 import { runtimeConfiguration } from '../production/runtime';
-import { CalendarCheck, CalendarX, CheckCircle2, Clock, ExternalLink, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, CalendarX, CheckCircle2, Clock, ExternalLink, Share, ShieldCheck } from 'lucide-react';
+import { downloadIcs, icsFor } from '../lib/calendar';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { PaymentBadge, StatusBadge } from '../components/StatusBadge';
 import type { WorkflowConfig, WorkflowRun } from '../domain/schema';
@@ -109,6 +110,47 @@ function CancelBooking({ onCancel }: { onCancel: () => Promise<void> }) {
   );
 }
 
+/**
+ * Right after sending, on the phone: put the booking in the calendar, and keep this page (its link
+ * is the customer's way back to the request) through the system share sheet.
+ */
+function AfterSend({ run, config }: { run: WorkflowRun; config: WorkflowConfig }) {
+  const b = config.booking?.enabled ? config.booking : null;
+  const answer = (key?: string) => (key ? run.answers.find((a) => a.fieldKey === key)?.value : undefined);
+  const date = b ? answer(b.dateKey) : undefined;
+  const time = b?.timeKey ? answer(b.timeKey) : undefined;
+  const ics = typeof date === 'string'
+    ? icsFor({
+      title: config.branding.logoText ? `${config.title} · ${config.branding.logoText}` : config.title,
+      date,
+      time: b?.unit === 'day' || b?.unit === 'week' || typeof time !== 'string' ? undefined : time,
+      minutes: b?.schedule?.duration,
+      details: `מספר בקשה: ${run.reference}\n${typeof window !== 'undefined' ? window.location.href : ''}`,
+      uid: run.id,
+    })
+    : null;
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  if (!ics && !canShare) return null;
+  return (
+    <div className="mt-4 flex flex-wrap justify-center gap-2">
+      {ics && (
+        <button type="button" className="fz-btn fz-btn-secondary" onClick={() => downloadIcs(ics, `booking-${run.reference}`)}>
+          <CalendarPlus className="h-4 w-4" aria-hidden /> הוספה ליומן
+        </button>
+      )}
+      {canShare && (
+        <button
+          type="button"
+          className="fz-btn fz-btn-secondary"
+          onClick={() => { void navigator.share({ title: config.title, text: `הבקשה שלי (${run.reference})`, url: window.location.href }).catch(() => undefined); }}
+        >
+          <Share className="h-4 w-4" aria-hidden /> שמירת הקישור
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Confirmation({
   run,
   config,
@@ -178,6 +220,8 @@ export function Confirmation({
           </div>
           {booking && <BookingProgress status={run.status} />}
         </div>
+
+        {justSubmitted && <AfterSend run={run} config={config} />}
 
         {actions && <div className="mt-6">{actions}</div>}
 

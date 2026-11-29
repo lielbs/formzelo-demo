@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { useDialog } from '../lib/useDialog';
+import { useSheetDrag, type Detent } from '../lib/useSheetDrag';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -210,7 +211,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
     <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
-        <h1 className="text-[30px] font-bold leading-[1.1] tracking-[var(--fz-tracking-title)] text-ink [overflow-wrap:break-word] [text-wrap:balance] sm:text-[34px]">{title}</h1>
+        <h1 className="text-[34px] font-bold leading-[41px] tracking-[var(--fz-tracking-title)] text-ink [overflow-wrap:break-word] [text-wrap:balance] sm:leading-[1.1]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted [text-wrap:pretty]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -239,26 +240,47 @@ export function Modal({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   useDialog(panelRef, open, onClose, (el) => el.querySelector<HTMLElement>('input,select,textarea,button:not([data-close])'));
+  // On phones a dialog is an iOS sheet: medium height when its content is long, full height on a
+  // drag up, a scroll or typing; a drag down closes it.
+  const [detent, setDetent] = useState<Detent>('large');
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    if (!open || side) return;
+    setDetent('large');
+    const el = panelRef.current;
+    if (!el || !window.matchMedia?.('(max-width: 639px)').matches) { setTall(false); return; }
+    const isTall = el.scrollHeight > window.innerHeight * 0.66;
+    setTall(isTall);
+    if (isTall) setDetent('medium');
+  }, [open, side]);
+  const dragHandlers = useSheetDrag(panelRef, { onClose, detent, setDetent: tall ? setDetent : undefined });
   if (!open) return null;
+  const sheet = !side;
   return (
     <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="סגירה" className="absolute inset-0 bg-midnight/40 backdrop-blur-[1px]" onClick={onClose} data-close />
       <div
         ref={panelRef}
         tabIndex={-1}
+        data-detent={sheet ? detent : undefined}
+        onFocusCapture={(e) => { if (detent === 'medium' && (e.target as Element).matches('input,textarea,select')) setDetent('large'); }}
         className={cx(
-          'relative z-10 flex max-h-full flex-col bg-white shadow-lift animate-fade-up focus:outline-none',
-          side ? 'ms-auto h-full w-full max-w-xl' : cx('m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-2xl', wide ? 'max-w-4xl' : 'max-w-lg'),
+          'relative z-10 flex max-h-full flex-col bg-white shadow-lift focus:outline-none',
+          side ? 'animate-fade-up ms-auto h-full w-full max-w-xl'
+            : cx('fz-modal-sheet m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-2xl', wide ? 'max-w-4xl' : 'max-w-lg'),
         )}
       >
-        <div className="flex items-center justify-between border-b border-cloud-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-ink">{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="סגירה" data-close>
-            <X className="h-4 w-4" />
-          </Button>
+        <div className="touch-none" {...(sheet ? dragHandlers : {})}>
+          {sheet && <div className="fz-grabber sm:hidden" aria-hidden />}
+          <div className="flex items-center justify-between border-b border-cloud-200 px-5 py-4 max-sm:pt-2">
+            <h2 className="text-lg font-semibold text-ink">{title}</h2>
+            <Button variant="ghost" size="sm" onClick={onClose} aria-label="סגירה" data-close>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-cloud-200 px-5 py-3">{footer}</div>}
+        <div className="flex-1 overflow-y-auto px-5 py-4" onScroll={(e) => { if (detent === 'medium' && e.currentTarget.scrollTop > 8) setDetent('large'); }}>{children}</div>
+        {footer && <div className="fz-modal-foot flex justify-end gap-2 border-t border-cloud-200 px-5 py-3">{footer}</div>}
       </div>
     </div>
   );

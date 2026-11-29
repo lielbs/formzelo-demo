@@ -284,7 +284,7 @@ export function FieldEditor({
           )}
           {field.type !== 'info' && (
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="h-4 w-4 accent-[#E96B3D]" checked={field.required} onChange={(e) => onChange({ ...field, required: e.target.checked })} />
+              <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={field.required} onChange={(e) => onChange({ ...field, required: e.target.checked })} />
               שדה חובה
             </label>
           )}

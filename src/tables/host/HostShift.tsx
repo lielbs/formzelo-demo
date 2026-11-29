@@ -6,6 +6,7 @@ import { ArrowRight, BellRing, CalendarDays, Sun, SunDim, ChevronDown, ChevronLe
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Button, cx, ErrorState, PageLoader } from '../../components/ui';
+import { PullToRefresh } from '../../components/PullToRefresh';
 import { useMedia } from '../../lib/useMedia';
 import { useWakeLock } from '../../lib/useWakeLock';
 import { useShiftSync, type Connection } from '../data/useShiftSync';
@@ -54,6 +55,7 @@ export function HostShift() {
   const effectiveDate = date || dateInTz(now, tz);
   const { shift, error, connection, lastSync, refetch, stale } = useShiftSync(venueId, effectiveDate);
   const [view, setView] = useState<View>(() => (params.get('view') as View) || 'list');
+  const headRef = useRef<HTMLElement>(null);
   const [service, setService] = useState<string>('all');
   const [query, setQuery] = useState('');
   // The tile the host left the shift on, per venue on this device.
@@ -175,7 +177,9 @@ export function HostShift() {
   return (
     <div className="fz-page flex min-h-screen flex-col bg-[var(--hs-page)]" dir="rtl">
       <a href="#shift-main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">דילוג לרשימת המשמרת</a>
-      <header className="fz-topbar sticky top-0 z-30">
+      {/* Installed app: pull the list down to refresh (the floor map keeps its own drag). */}
+      <PullToRefresh enabled={view !== 'floor'} onRefresh={refetch} barHeight={headRef.current?.offsetHeight ?? 112} />
+      <header ref={headRef} className="fz-topbar sticky top-0 z-30">
         <div className="flex items-center gap-2 px-3 pt-2 sm:gap-3 sm:px-4">
           <Link to={shift.role === 'owner' || shift.role === 'manager' ? `/app/tables/${venueId}` : '/app/tables'} aria-label="יציאה מהמשמרת"
             className="hs-round flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange">

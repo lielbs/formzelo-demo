@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Download, FileText, Lightbulb, Printer } fro
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { GroupedBars, HeatGrid } from '../../components/charts/Bars';
+import { useNavBack } from '../../components/NavBar';
 import { Button, Card, ErrorState, Spinner, cx } from '../../components/ui';
 import { analytics, analyticsMore, getVenue, report } from '../data/client';
 import { csvName, shiftsCsv, tablesCsv } from '../domain/csv';
@@ -115,6 +116,7 @@ export function ReportsPage() {
   const [params, setParams] = useSearchParams();
   usePrintLayout();
   const venue = useLoad(() => getVenue(venueId), [venueId], 'venue');
+  useNavBack(venue.data ? { label: venue.data.name } : null);
   const tz = venue.data?.timezone ?? 'Asia/Jerusalem';
   const today = dateInTz(new Date(), tz);
   const kindParam = params.get('kind');
@@ -153,16 +155,16 @@ export function ReportsPage() {
   const label = periodLabel(period);
   return (
     <div className="fz-report mx-auto max-w-6xl">
-      <Link to={`/app/tables/${venueId}`} className="text-sm text-ink-muted hover:text-ink print:hidden">← {venue.data?.name ?? ''}</Link>
+      <Link to={`/app/tables/${venueId}`} className="fz-crumb text-sm text-ink-muted hover:text-ink print:hidden">← {venue.data?.name ?? ''}</Link>
 
-      {/* Printed header: venue, report, period and when it was made. */}
+      {/* Printed header: venue, report, period and when it was made (no <h1>: the nav bar follows the screen's). */}
       <div className="hidden print:block">
         <p className="text-sm text-ink-muted">{venue.data?.name} · Formangle Tables</p>
-        <h1 className="text-2xl font-semibold">{KIND_TITLE[kind]} · {label}</h1>
+        <p className="text-2xl font-semibold">{KIND_TITLE[kind]} · {label}</p>
         <p className="text-xs text-ink-muted">הופק ב־{formatDate(today)} · מושווה ל־{periodLabel({ ...period, from: prev.from, to: prev.to, partial: false })}</p>
       </div>
 
-      <div className="rp-bar sticky top-0 z-20 -mx-4 mb-4 mt-1 bg-[var(--fz-page,#F7F6F3)]/95 px-4 pb-3 pt-2 backdrop-blur print:hidden sm:mx-0 sm:px-0 lg:static lg:bg-transparent lg:backdrop-blur-none">
+      <div className="rp-bar mb-4 mt-1 pb-1 print:hidden">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">דוחות</h1>
