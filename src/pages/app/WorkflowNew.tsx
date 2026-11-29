@@ -156,7 +156,16 @@ export function WorkflowNew() {
   return (
     <>
       <PageHeader title="מה נרצה ליצור היום?" description="בוחרים איך להתחיל ואיזו חוויה תהיה ללקוח. את השאר — שדות, מיתוג, בדיקה ופרסום — עושים בסטודיו עם תצוגה חיה." />
-      <ol className="-mt-2 mb-6 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs" aria-label="שלבי היצירה">
+      {/* Phones: one line and a progress bar, like an iOS setup flow (the full list stays for screen readers). */}
+      <div className="-mt-3 mb-6 sm:hidden" aria-hidden>
+        <p className="text-[13px] font-medium text-ink-muted">
+          שלב {stage + 1} מתוך {JOURNEY.length} · <span className="text-ink">{JOURNEY[stage]}</span>
+        </p>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cloud-200">
+          <div className="h-full rounded-full bg-orange-700 transition-[width] duration-300" style={{ width: `${((stage + 1) / JOURNEY.length) * 100}%` }} />
+        </div>
+      </div>
+      <ol className="-mt-2 mb-6 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs max-sm:sr-only" aria-label="שלבי היצירה">
         {JOURNEY.map((j, i) => (
           <li key={j} className="flex items-center gap-2">
             <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1', i < stage ? 'bg-teal-50 text-teal-600' : i === stage ? 'bg-midnight text-white' : 'bg-white text-ink-muted ring-1 ring-cloud-200')} aria-current={i === stage ? 'step' : undefined}>

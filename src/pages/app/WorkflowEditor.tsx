@@ -25,6 +25,7 @@ import {
   FilePlus2,
   History,
   Layers,
+  MoreHorizontal,
   MousePointerClick,
   Palette,
   PenLine,
@@ -37,8 +38,10 @@ import {
   Undo2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CreateCaseModal } from '../../components/CreateCaseModal';
+import { useNavSlot } from '../../components/NavBar';
 import { SharePanel } from '../../components/SharePanel';
 import { useToast } from '../../components/Toast';
 import { Badge, Button, Card, cx, DemoBadge, EmptyState, ErrorState, FieldLabel, Input, Modal, Select, Spinner, Textarea } from '../../components/ui';
@@ -73,7 +76,7 @@ import { BookingInspector, CompletionInspector, FieldInspector, NextStepsEditor,
 import { IntakePanel } from './editor/IntakePanel';
 import { PresenceInspector } from './editor/PresenceInspector';
 import { StudioCoach } from './editor/StudioCoach';
-import { confirmAction } from '../../components/Confirm';
+import { chooseAction, confirmAction } from '../../components/Confirm';
 
 type Selection =
   | { kind: 'workflow' }
@@ -169,6 +172,8 @@ export function WorkflowEditor() {
   const [device, setDevice] = useState<Device>('mobile');
   const [pickMode, setPickMode] = useState(true);
   const [mobilePane, setMobilePane] = useState<'structure' | 'canvas' | 'inspector'>('canvas');
+  const [editSheet, setEditSheet] = useState(false);
+  const navSlot = useNavSlot();
   const [library, setLibrary] = useState<{ stepId: string } | null>(null);
   /** The step expanded in the structure list and shown in the preview when nothing in it is selected. */
   const [openStepId, setOpenStepId] = useState<string | null>(null);
@@ -336,8 +341,10 @@ export function WorkflowEditor() {
 
   const select = (s: Selection) => {
     setSel(s);
-    // On narrow screens selecting something opens its properties.
-    if (window.matchMedia('(max-width: 1279px)').matches) setMobilePane('inspector');
+    // Phones: a field or step opens in a sheet over the preview, so the form stays in view.
+    // Other narrow screens: selecting something opens its properties pane.
+    if ((s.kind === 'field' || s.kind === 'step') && window.matchMedia('(max-width: 639px)').matches) setEditSheet(true);
+    else if (window.matchMedia('(max-width: 1279px)').matches) setMobilePane('inspector');
   };
 
   const publish = async () => {
@@ -782,7 +789,7 @@ export function WorkflowEditor() {
             </div>
             <div className="space-y-3 border-t border-cloud-200 pt-4">
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="h-4 w-4 accent-[#E96B3D]" checked={config.consent.required} onChange={(e) => update((d) => void (d.consent.required = e.target.checked))} />
+                <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={config.consent.required} onChange={(e) => update((d) => void (d.consent.required = e.target.checked))} />
                 נדרש אישור מפורש לפני שליחה
               </label>
               <div>
@@ -893,10 +900,11 @@ export function WorkflowEditor() {
     <>
       <div className="mb-4 flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
         <div className="min-w-0">
-          <Link to="/app/workflows" className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-orange-700">
+          <Link to="/app/workflows" className="fz-crumb inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-orange-700">
             <ArrowRight className="h-3.5 w-3.5" aria-hidden /> תהליכים
           </Link>
-          <h1 className="mt-1 line-clamp-2 break-words text-2xl font-bold leading-tight tracking-tight">{config.title || 'ללא שם'}</h1>
+          {/* Phones and tablets: the name sits in the navigation bar (an editor's inline title). */}
+          <h1 data-nav-inline className="mt-1 line-clamp-2 break-words text-2xl font-bold leading-tight tracking-tight max-lg:sr-only">{config.title || 'ללא שם'}</h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
             <Badge tone={isPublished ? 'teal' : workflow.status === 'archived' ? 'neutral' : 'amber'}>
               {isPublished ? `פורסם · גרסה ${versions.find((v) => v.id === workflow.publishedVersionId)?.version ?? versions[0]?.version ?? 1}` : workflow.status === 'archived' ? 'בארכיון' : 'טיוטה'}
@@ -909,7 +917,47 @@ export function WorkflowEditor() {
             <span>{formatNumber(runCount)} בקשות</span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {navSlot && createPortal(
+          <>
+            <Button
+              size="sm"
+              icon={Rocket}
+              className="rounded-full px-3.5"
+              onClick={() => { setPublished(null); setConfirmPublish(true); }}
+              loading={busy === 'publish'}
+              disabled={workflow.status === 'archived' || Boolean(issues.length)}
+            >
+              פרסום
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label="עוד פעולות"
+              aria-haspopup="dialog"
+              className="h-11 w-11 rounded-full px-0"
+              onClick={async () => {
+                const key = await chooseAction({
+                  options: [
+                    { key: 'undo', label: 'ביטול הפעולה האחרונה', icon: Undo2, hint: past.length ? undefined : 'אין מה לבטל' },
+                    { key: 'redo', label: 'ביצוע מחדש', icon: Redo2, hint: future.length ? undefined : 'אין מה לבצע מחדש' },
+                    { key: 'copy', label: 'שכפול הטופס', icon: Copy },
+                  ],
+                });
+                if (key === 'undo' && past.length) undo();
+                else if (key === 'redo' && future.length) redo();
+                else if (key === 'copy') {
+                  const copy = await repo.duplicateWorkflow(org.id, workflow.id);
+                  toast('נוצר עותק כטיוטה');
+                  navigate(`/app/workflows/${copy.id}`);
+                }
+              }}
+            >
+              <MoreHorizontal className="h-5 w-5" aria-hidden />
+            </Button>
+          </>,
+          navSlot,
+        )}
+        <div className="hidden flex-wrap items-center gap-2 lg:flex">
           <div className="flex rounded-xl border border-cloud-300 bg-white">
             <Button variant="ghost" aria-label="ביטול פעולה (Ctrl+Z)" title="ביטול פעולה (Ctrl+Z)" disabled={!past.length} onClick={undo}>
               <Undo2 className="h-4 w-4" />
@@ -1003,9 +1051,10 @@ export function WorkflowEditor() {
               type="button"
               aria-pressed={k === 'content' ? studioMode === 'content' || studioMode === 'logic' : k === 'publish' ? !previewMode && sel.kind === 'publish' : studioMode === k}
               onClick={go}
-              className={cx('inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition sm:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange', studioMode === k ? 'bg-midnight text-white' : 'text-ink-muted hover:bg-cloud hover:text-ink')}
+              className={cx('inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition sm:flex-none sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange', studioMode === k ? 'bg-midnight text-white' : 'text-ink-muted hover:bg-cloud hover:text-ink')}
             >
-              <Icon className="h-4 w-4" aria-hidden />{' '}
+              {/* Phones: the segmented control is text only, so "1 · תוכן" stays on one line. */}
+              <Icon className="h-4 w-4 max-sm:hidden" aria-hidden />{' '}
               {label}
               {k === 'content' && logicErrors > 0 && <span className="rounded-full bg-red-600 px-1.5 text-[10px] font-semibold leading-4 text-white">{logicErrors}<span className="sr-only"> בעיות לוגיקה</span></span>}
             </button>
@@ -1058,12 +1107,24 @@ export function WorkflowEditor() {
             {canvas}
           </section>
           <aside aria-label="מאפיינים" className={cx('min-w-0 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto', mobilePane !== 'inspector' && 'hidden xl:block')}>
-            <Card key={sel.kind === 'field' ? sel.fieldId : sel.kind === 'step' ? sel.stepId : sel.kind} className="animate-fade-up p-4">
-              {inspector}
-            </Card>
+            {!editSheet && (
+              <Card key={sel.kind === 'field' ? sel.fieldId : sel.kind === 'step' ? sel.stepId : sel.kind} className="animate-fade-up p-4">
+                {inspector}
+              </Card>
+            )}
           </aside>
         </div>
       )}
+
+      {/* Phones: editing a field or a step is a sheet over the live preview. */}
+      <Modal
+        open={editSheet}
+        onClose={() => setEditSheet(false)}
+        title={sel.kind === 'field' ? 'עריכת שדה' : sel.kind === 'step' ? 'עריכת שלב' : 'עריכה'}
+        footer={<Button onClick={() => setEditSheet(false)}>סיום</Button>}
+      >
+        {editSheet && inspector}
+      </Modal>
 
       <FieldLibrary
         open={Boolean(library)}

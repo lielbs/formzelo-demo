@@ -514,7 +514,8 @@ function TextInput({ field, value, onChange, onBlur, error, config }: Omit<Props
           dir={ltr ? 'ltr' : undefined}
           style={ltr ? { textAlign: 'right' } : undefined}
           inputMode={field.type === 'phone' ? 'tel' : field.type === 'number' ? 'numeric' : field.type === 'email' ? 'email' : undefined}
-          autoComplete={field.role === 'customer_name' ? 'name' : field.type === 'phone' ? 'tel' : field.type === 'email' ? 'email' : undefined}
+          autoComplete={field.role === 'customer_name' ? 'name' : field.type === 'phone' ? 'tel' : field.type === 'email' ? 'email' : field.type === 'text' && /כתובת|address/i.test(field.label) ? 'street-address' : undefined}
+          enterKeyHint={isDate ? undefined : 'next'}
           placeholder={field.placeholder}
           min={field.type === 'number' ? field.min : win ? win.min : isDate && field.min !== undefined ? isoDay(field.min) : undefined}
           max={field.type === 'number' ? field.max : win?.max ? win.max : isDate && field.max !== undefined ? isoDay(field.max) : undefined}

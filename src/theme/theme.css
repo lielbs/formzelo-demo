@@ -1568,8 +1568,9 @@ select.fz-control {
   color: var(--fz-danger);
 }
 .fz-badge[data-tone='recommended'] {
-  background: color-mix(in srgb, var(--fz-accent) 16%, var(--fz-surface));
-  color: var(--fz-accent-ink);
+  background: color-mix(in srgb, var(--fz-accent) 12%, var(--fz-surface));
+  /* Pulled towards the text colour so small type stays >= 4.5:1 with any brand accent. */
+  color: color-mix(in srgb, var(--fz-accent-ink) 68%, var(--fz-text));
 }
 .fz-badge[data-tone='success'] {
   background: var(--fz-success-soft);
@@ -1724,7 +1725,8 @@ select.fz-control {
 }
 .fz-bar {
   position: sticky;
-  bottom: 0;
+  /* Just above the iPhone keyboard while it is open (src/lib/useKeyboardInset.ts). */
+  bottom: var(--fz-kb-inset, 0px);
   z-index: 20;
   margin-top: 4px;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom));

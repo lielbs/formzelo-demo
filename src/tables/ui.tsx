@@ -5,6 +5,7 @@ import { cx } from '../components/ui';
 import { STATUS_HE, TABLE_STATE_HE } from './domain/status';
 import type { ReservationStatus, TableDef, TableLiveState, TableShape } from './domain/types';
 import { loadCache } from '../lib/loadCache';
+import { onRefresh } from '../lib/refresh';
 
 /**
  * `fetchpriority="high"` for the one image that paints first (the hero). React 18 does not know the
@@ -262,6 +263,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[], cacheName?: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => onRefresh(load), [load]);
   return { ...state, reload: load, setData: (d: T) => { if (key) loadCache.set(key, d); setState((s) => ({ ...s, data: d })); } };
 }
 

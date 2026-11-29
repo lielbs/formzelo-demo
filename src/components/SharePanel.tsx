@@ -2,7 +2,7 @@
  * Distribution of a published workflow: link, WhatsApp, QR (PNG / SVG) and website snippets,
  * with an honest note on where the link opens in this local demo (lib/share.ts → linkReach).
  */
-import { Code2, Copy, Download, Eye, Globe, Info, MessageCircle, QrCode } from 'lucide-react';
+import { Code2, Copy, Download, Eye, Globe, Info, MessageCircle, QrCode, Share } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { buttonSnippet, downloadName, iframeSnippet, qrPixels, qrSvg, REACH_COPY, shareMessage, whatsappShareUrl, type LinkReach } from '../lib/share';
 import { copyText, useToast } from './Toast';
@@ -53,6 +53,8 @@ export function SharePanel({
   const code = snippet === 'button' ? buttonSnippet(url, 'להזמנה ופרטים', color) : iframeSnippet(url, `${title} · ${business}`);
   const note = REACH_COPY[reach];
   const name = downloadName(slug);
+  // Touch devices with a system share sheet; desktops keep copy and WhatsApp.
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
   const copy = async (text: string, done: string) => {
     const ok = await copyText(text);
@@ -73,6 +75,20 @@ export function SharePanel({
       </div>
 
       <div className="flex flex-wrap gap-2">
+        {/* The phone's own share sheet (WhatsApp, Messages, AirDrop…) where the device has one. */}
+        {!caseMode && canNativeShare && (
+          <Button
+            icon={Share}
+            onClick={async () => {
+              try {
+                await navigator.share({ title: `${title} · ${business}`, text: shareMessage(business, title, url), url });
+                onCopied?.();
+              } catch { /* closed without sharing */ }
+            }}
+          >
+            שיתוף
+          </Button>
+        )}
         <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-midnight px-4 text-sm font-medium text-white hover:bg-midnight-700">
           <Eye className="h-4 w-4" aria-hidden /> פתיחת התהליך
         </a>

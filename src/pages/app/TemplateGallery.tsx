@@ -80,7 +80,7 @@ export function TemplateGallery({ selected, onPick }: { selected?: string; onPic
                 <ThemeScope theme={theme} className="relative h-[92px] w-full overflow-hidden" style={{ background: 'var(--fz-hero-bg)', color: 'var(--fz-hero-text)' }}>
                   <SignatureMark theme={theme} letter={t.title} />
                   <span className="relative flex h-full flex-col justify-end p-3">
-                    <span className="text-[10px] font-medium opacity-75">{CATEGORY_LABEL[t.category]}</span>
+                    <span className="text-[10px] font-semibold opacity-90">{CATEGORY_LABEL[t.category]}</span>
                     <span className="fz-display text-[calc(1.05rem*var(--fz-display-scale))] leading-tight">{t.title}</span>
                   </span>
                 </ThemeScope>

@@ -10,6 +10,10 @@ import { ButtonLink, cx, ErrorState, PageLoader, Spinner } from './ui';
 import { useToast } from './Toast';
 import { runtimeConfiguration } from '../production/runtime';
 import { ThemeButton, useStaffTheme } from '../tables/theme';
+import { NavBackProvider, NavBar, NavSlotProvider, parentOf, routeDirection, useLargeTitle, type NavBack, type RouteDirection } from './NavBar';
+import { PullToRefresh } from './PullToRefresh';
+import { InstallCard } from './InstallCard';
+import { refreshAll } from '../lib/refresh';
 
 /** Which sections each access level sees (the server refuses the rest anyway). */
 const TABLES_ONLY = ['/app/tables', '/app/settings'];
@@ -202,10 +206,28 @@ export function AppLayout() {
   const runs = useRepoQuery((r) => (activeOrg ? r.listRuns(activeOrg.id) : Promise.resolve([])), [activeOrg?.id]);
   const pending = runs.data?.filter((r) => PENDING_STATUSES.includes(r.status)).length ?? 0;
   const access = useAccess(activeOrg?.id);
+  const mainRef = useRef<HTMLElement>(null);
+  const large = useLargeTitle(mainRef, `${location.pathname}|${ready}`);
+  const [backOverride, setBackOverride] = useState<Partial<NavBack> | null>(null);
+  const [navSlot, setNavSlot] = useState<HTMLElement | null>(null);
+  // Screen motion follows the iOS stack: deeper slides in, back slides out, tabs swap in place.
+  const [route, setRoute] = useState({ path: location.pathname, dir: 'tab' as RouteDirection });
+  if (route.path !== location.pathname) setRoute({ path: location.pathname, dir: routeDirection(route.path, location.pathname) });
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  // The keyboard covers the bottom of the screen: the tab bar steps aside while a field is focused.
+  useEffect(() => {
+    const root = document.documentElement;
+    const typing = (el: Element | null) => !!el?.matches?.('textarea, select, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"])');
+    const onIn = (e: FocusEvent) => root.classList.toggle('fz-kb', typing(e.target as Element));
+    const onOut = () => window.setTimeout(() => { if (!typing(document.activeElement)) root.classList.remove('fz-kb'); }, 60);
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); root.classList.remove('fz-kb'); };
+  }, []);
 
   if (bootError) return <div className="p-6"><ErrorState error={bootError} /></div>;
   if (!ready) return <PageLoader label="טוען סביבת עבודה…" />;
@@ -215,9 +237,15 @@ export function AppLayout() {
   const path = location.pathname.replace(/\/+$/, '');
   if (access === 'tables' && !TABLES_ONLY.some((p) => path.startsWith(p))) return <Navigate to="/app/tables" replace />;
   if (access === 'formangle' && path.startsWith('/app/tables')) return <Navigate to="/app" replace />;
+  const parent = parentOf(path);
+  const back = parent && { ...parent, ...backOverride };
+  // Lists and overviews refresh by pulling; editors never (a pull must not throw away typing).
+  const pullable = !/^\/app\/(workflows\/.+|brand|settings|tables\/[^/]+\/(setup|menus|design))/.test(path);
+  // The form studio is a full-screen editor on phones and tablets: no tab bar under it.
+  const fullScreen = /^\/app\/workflows\/(?!new$)[^/]+$/.test(path);
 
   return (
-    <div className="fz-app min-h-screen lg:ps-64">
+    <div className="fz-app min-h-screen lg:ps-64" data-full={fullScreen ? '' : undefined}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
         דילוג לתוכן
       </a>
@@ -225,11 +253,9 @@ export function AppLayout() {
         <Sidebar pending={pending} access={access} />
       </aside>
 
-      <header className="fz-topbar sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-2.5 lg:hidden">
-        <Logo endorsement={false} to="/app" />
-        {/* One way to the full menu on phones and tablets: "עוד" in the tab bar (no second ☰ here). */}
-        <span className="line-clamp-2 min-w-0 max-w-[55vw] break-words text-end text-[13px] font-semibold leading-tight text-ink-muted">{activeOrg.name}</span>
-      </header>
+      {/* iOS navigation bar on phones and tablets; the logo and the business name live under "עוד". */}
+      <NavBar back={back} title={large.title} collapsed={large.collapsed} slotRef={setNavSlot} />
+      <PullToRefresh enabled={pullable} onRefresh={refreshAll} />
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="תפריט">
@@ -248,15 +274,20 @@ export function AppLayout() {
         </div>
       )}
 
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-[calc(var(--fz-tabbar,0px)+1.5rem)] pt-6 sm:px-6 lg:px-10 lg:py-10">
+      <main id="main" ref={mainRef} className="fz-app-main mx-auto w-full max-w-6xl px-4 pb-[calc(var(--fz-tabbar,0px)+1.5rem)] pt-2 sm:px-6 sm:pt-6 lg:px-10 lg:py-10">
         <Suspense fallback={<Spinner />}>
           {/* Each screen eases in when you move between sections (skipped for reduced motion). */}
-          <div key={location.pathname} className="fz-route">
-            <Outlet />
+          <div key={location.pathname} className="fz-route" data-dir={route.dir}>
+            <NavBackProvider value={setBackOverride}>
+              <NavSlotProvider value={navSlot}>
+                {(path === '/app' || path === '/app/tables') && <InstallCard />}
+                <Outlet />
+              </NavSlotProvider>
+            </NavBackProvider>
           </div>
         </Suspense>
       </main>
-      <TabBar pending={pending} moreOpen={mobileOpen} onMore={() => setMobileOpen(true)} access={access} />
+      {!fullScreen && <TabBar pending={pending} moreOpen={mobileOpen} onMore={() => setMobileOpen(true)} access={access} />}
     </div>
   );
 }

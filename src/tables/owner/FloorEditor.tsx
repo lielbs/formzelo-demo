@@ -302,7 +302,7 @@ function TableInspector({ table, zones, onChange, onDelete, onDuplicate, labelTa
         <CoordField id={`${id}-y`} label="מלמעלה למטה (Y)" value={table.y} onChange={(y) => onChange({ y })} />
       </fieldset>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="h-6 w-6 shrink-0 accent-orange-700" checked={!!table.accessible} onChange={(e) => onChange({ accessible: e.target.checked })} />
+        <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={!!table.accessible} onChange={(e) => onChange({ accessible: e.target.checked })} />
         נגיש לכיסא גלגלים
       </label>
       <div className="flex flex-wrap gap-2 pt-1">

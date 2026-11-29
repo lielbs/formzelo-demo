@@ -5,7 +5,7 @@
  */
 import type { CSSProperties } from 'react';
 import type { WorkflowTheme } from '../domain/theme';
-import { contrastRatio, ensureContrast, mix, readableOn } from './color';
+import { contrastRatio, ensureContrast, ensureContrastOn, mix, readableOn } from './color';
 
 export const TYPOGRAPHY: Record<WorkflowTheme['typography'], { label: string; display: string; body: string; weight: number; tracking: string; scale: number }> = {
   editorial: { label: 'עריכתי — סריף אלגנטי', display: '"Frank Ruhl Libre", Georgia, serif', body: 'Heebo, Rubik, system-ui, sans-serif', weight: 500, tracking: '-0.01em', scale: 1.14 },
@@ -128,7 +128,9 @@ export function themeTokens(theme: WorkflowTheme): ThemeTokens {
     '--fz-surface': p.surface,
     '--fz-surface-alt': p.surfaceAlt,
     '--fz-text': p.text,
-    '--fz-muted': ensureContrast(p.muted, p.surface),
+    // Secondary text sits on cards, tinted panels and the page; it must read on all of them, with a
+    // little margin for the soft tints mixed from these (e.g. the order summary).
+    '--fz-muted': ensureContrastOn(p.muted, [p.surface, p.surfaceAlt, p.background], 4.7),
     '--fz-line': mix(p.surface, p.text, 0.13),
     '--fz-line-strong': mix(p.surface, p.text, 0.32),
     '--fz-hero-bg': heroBg,

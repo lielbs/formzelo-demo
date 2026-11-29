@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarCheck, CircleSlash, Copy, CreditCard, ExternalLink, Eye, SendHorizontal, StickyNote } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CircleSlash, Copy, CreditCard, ExternalLink, Eye, MoreHorizontal, SendHorizontal, StickyNote } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { NotificationList, Timeline } from '../../components/Activity';
@@ -16,7 +16,7 @@ import { formatCurrency, formatDate, formatDateTime } from '../../lib/format';
 import { publicFlowUrl } from '../../lib/links';
 import { runtimeConfiguration } from '../../production/runtime';
 import { CustomerLinkCard, QuotePanel } from './QuotePanel';
-import { confirmAction } from '../../components/Confirm';
+import { chooseAction, confirmAction } from '../../components/Confirm';
 
 const PRODUCTION = runtimeConfiguration.mode === 'production';
 
@@ -181,7 +181,7 @@ export function RequestDetail() {
 
   return (
     <>
-      <Link to="/app/requests" className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-orange-700">
+      <Link to="/app/requests" className="fz-crumb inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-orange-700">
         <ArrowRight className="h-3.5 w-3.5" aria-hidden /> בקשות
       </Link>
       <div className="mb-6 mt-2 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -201,7 +201,8 @@ export function RequestDetail() {
             {run.customerContact && (
               <>
                 {' · '}
-                <span className="ltr">{run.customerContact}</span>
+                {/* A phone number or email never breaks in the middle ("050-" / "555-0100"). */}
+                <span className="ltr inline-block whitespace-nowrap">{run.customerContact}</span>
               </>
             )}
           </p>
@@ -249,22 +250,26 @@ export function RequestDetail() {
             </Button>
           ))}
           {moreActions.length > 0 && (
-            <details className="relative">
-              <summary className="flex h-10 cursor-pointer list-none items-center rounded-xl border border-cloud-300 bg-white px-3 text-sm font-medium hover:bg-cloud">עוד ▾</summary>
-              <div className="absolute end-0 z-20 mt-1 grid min-w-[11rem] gap-1 rounded-xl border border-cloud-200 bg-white p-2 shadow-lift">
-{moreActions.map((a) => (
+            // The rarer status changes open as an action sheet (from the bottom on phones, like iOS).
             <Button
-              size="sm"
-              key={a.to}
-              variant={a.tone === 'primary' ? 'primary' : a.tone === 'danger' ? 'danger' : 'secondary'}
-              loading={busy === a.to}
-              onClick={() => (NEEDS_MESSAGE.includes(a.to) ? setPending(a) : transition(a.to))}
+              variant="secondary"
+              icon={MoreHorizontal}
+              aria-haspopup="dialog"
+              loading={moreActions.some((a) => busy === a.to)}
+              onClick={async () => {
+                const key = await chooseAction({
+                  title: 'פעולות נוספות',
+                  // "ביטול" here cancels the request; the sheet's own "ביטול" only closes it.
+                  options: moreActions.map((a) => ({ key: a.to, label: booking && a.to === 'approved' ? 'אישור ההזמנה' : a.to === 'cancelled' ? 'ביטול הבקשה' : a.label, destructive: a.tone === 'danger' || a.to === 'cancelled' })),
+                });
+                const a = moreActions.find((x) => x.to === key);
+                if (!a) return;
+                if (NEEDS_MESSAGE.includes(a.to)) setPending(a);
+                else void transition(a.to);
+              }}
             >
-              {booking && a.to === 'approved' ? 'אישור ההזמנה' : a.label}
+              עוד
             </Button>
-          ))}
-              </div>
-            </details>
           )}
           {canAct && (
             <Button variant="ghost" icon={SendHorizontal} onClick={() => setComposing(true)}>

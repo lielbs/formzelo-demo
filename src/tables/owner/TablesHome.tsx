@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarCheck, LayoutGrid, Lock, Plus, Store, UtensilsCrossed } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { isInstalledApp } from '../../components/PullToRefresh';
 import { Badge, Button, buttonClass, Card, EmptyState, ErrorState, FieldLabel, Input, PageHeader, Spinner } from '../../components/ui';
 import { useActiveOrg } from '../../data/store';
 import { BASE_PATH } from '../../lib/links';
@@ -59,6 +60,15 @@ export function TablesHome() {
   // With venues already set up, adding another is a rare task: it waits behind one button.
   const [adding, setAdding] = useState(false);
   const effectiveSlug = slug || (name.trim() ? suggestSlug(name) : '');
+
+  // Opening the installed app: a host of a single open venue starts on tonight's shift (once per
+  // launch, so going back to this list does not bounce them forward again).
+  useEffect(() => {
+    if (!data?.enabled || !isInstalledApp()) return;
+    try { if (sessionStorage.getItem('fz_launch_routed')) return; sessionStorage.setItem('fz_launch_routed', '1'); } catch { return; }
+    const open = data.venues.filter((v) => v.published);
+    if (open.length === 1 && open[0]!.role !== 'owner' && open[0]!.role !== 'manager') navigate(`/app/tables/${open[0]!.id}/live`, { replace: false });
+  }, [data, navigate]);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();

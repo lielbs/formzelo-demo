@@ -2,6 +2,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Info, M
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Card, cx, ErrorState, FieldLabel, Input, Select, Spinner, Textarea } from '../../components/ui';
+import { useNavBack } from '../../components/NavBar';
 import { getVenue, publishVenue, saveDraft } from '../data/client';
 import { layoutFromAnswers, normalizeDraft, problemText, stepOfProblem, totalSeats, uuid, type ZoneAnswer } from '../domain/draft';
 import type { TablesError } from '../domain/errors';
@@ -44,6 +45,8 @@ export function VenueSetup() {
   }, { isConflict: (e) => (e as TablesError).isConflict });
   const { flush, discard } = autosave;
   const save = autosave.state;
+  // Before the venue is published there is no venue screen to return to, only the list.
+  useNavBack(venue ? (venue.published ? { label: venue.name } : { to: '/app/tables', label: 'שולחנות' }) : null);
 
   const step = (params.get('step') as SetupStep) || draft?.progress?.step || 'basics';
   const stepIndex = Math.max(0, STEPS.findIndex((s) => s.key === step));
@@ -106,7 +109,7 @@ export function VenueSetup() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Link to={venue.published ? `/app/tables/${venueId}` : '/app/tables'} className="text-sm text-ink-muted hover:text-ink">
+          <Link to={venue.published ? `/app/tables/${venueId}` : '/app/tables'} className="fz-crumb text-sm text-ink-muted hover:text-ink">
             ← {venue.published ? 'חזרה לניהול המקום' : 'כל המקומות'}
           </Link>
           <h1 className="mt-1 break-words text-[26px] font-bold leading-tight tracking-tight text-ink">{venue.published ? 'עריכת' : 'הקמת'} {draft.basics.name || venue.name}</h1>
@@ -401,7 +404,7 @@ function RulesStep({ draft, update }: StepProps) {
           <CutoffSelect id="p-modify" label="אורחים יכולים לשנות שעה או גודל עד" value={p.modifyCutoffMinutes} onChange={(v) => set({ modifyCutoffMinutes: v })} />
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="h-6 w-6 shrink-0 accent-orange-700" checked={p.allowGuestModify} onChange={(e) => set({ allowGuestModify: e.target.checked })} />
+          <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={p.allowGuestModify} onChange={(e) => set({ allowGuestModify: e.target.checked })} />
           לאפשר לאורחים לשנות הזמנה בעצמם (אחרת רק לבטל)
         </label>
         <p className="text-xs text-ink-muted">האורחים רואים את המועד המדויק (תאריך ושעה) לפני שהם מאשרים את ההזמנה. אין חיוב כספי על ביטול — המערכת לא גובה תשלומים.</p>
@@ -434,11 +437,11 @@ function RulesStep({ draft, update }: StepProps) {
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-6 w-6 shrink-0 accent-orange-700" checked={!!p.zoneChoice} onChange={(e) => set({ zoneChoice: e.target.checked })} />
+            <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={!!p.zoneChoice} onChange={(e) => set({ zoneChoice: e.target.checked })} />
             לאפשר לאורחים לבקש אזור ישיבה (בקשה, לא התחייבות)
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-6 w-6 shrink-0 accent-orange-700" checked={!!p.waitlist?.publicEnabled} onChange={(e) => set({ waitlist: { offerMinutes: p.waitlist?.offerMinutes ?? 10, publicEnabled: e.target.checked } })} />
+            <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={!!p.waitlist?.publicEnabled} onChange={(e) => set({ waitlist: { offerMinutes: p.waitlist?.offerMinutes ?? 10, publicEnabled: e.target.checked } })} />
             לאפשר לאורחים להצטרף לרשימת המתנה מהטלפון (עם קוד QR בכניסה)
           </label>
         </Card>
@@ -503,7 +506,7 @@ function GuestStep({ draft, update, venueId, published }: StepProps & { venueId:
         <p id="g-terms-hint" className="mt-1 text-xs text-ink-muted">האורחים יראו את הטקסט הזה ויאשרו אותו לפני ההזמנה. כתבו בשפה פשוטה. אין צורך לכתוב כמה שעות מראש אפשר לבטל — המועד המדויק מוצג לאורחים אוטומטית לפי ההגדרה בשלב ״כללי הזמנה״.</p>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="h-6 w-6 shrink-0 accent-orange-700" checked={!!g.showWhatsapp} onChange={(e) => set({ showWhatsapp: e.target.checked })} />
+        <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={!!g.showWhatsapp} onChange={(e) => set({ showWhatsapp: e.target.checked })} />
         להציג לאורחים כפתור וואטסאפ אל הטלפון של המקום
       </label>
       {/* One place for the page's look: the design studio (UX audit A2.5). */}

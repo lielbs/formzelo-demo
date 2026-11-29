@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { GroupedBars, HeatGrid } from '../../components/charts/Bars';
 import { Card, ErrorState, Spinner } from '../../components/ui';
+import { useNavBack } from '../../components/NavBar';
 import { analytics, analyticsMore, getVenue } from '../data/client';
 import { DEFINITIONS_HE, percent, summarize, type Rate } from '../domain/analytics';
 import { addDays, dateInTz } from '../domain/time';
@@ -43,6 +44,7 @@ const pct = (r: Rate) => (percent(r) == null ? NO_DATA : `${percent(r)}%`);
 export function AnalyticsPage() {
   const { venueId = '' } = useParams();
   const venue = useLoad(() => getVenue(venueId), [venueId], 'venue');
+  useNavBack(venue.data ? { label: venue.data.name } : null);
   const [range, setRange] = useState<'7' | '30' | '90'>('30');
   const tz = venue.data?.timezone ?? 'Asia/Jerusalem';
   const to = dateInTz(new Date(), tz);
@@ -59,7 +61,7 @@ export function AnalyticsPage() {
   if (data.error) return <ErrorState error={data.error} onRetry={data.reload} />;
   return (
     <div className="mx-auto max-w-5xl">
-      <Link to={`/app/tables/${venueId}`} className="text-sm text-ink-muted hover:text-ink">← {venue.data?.name ?? ''}</Link>
+      <Link to={`/app/tables/${venueId}`} className="fz-crumb text-sm text-ink-muted hover:text-ink">← {venue.data?.name ?? ''}</Link>
       <div className="mb-5 mt-1 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">נתונים</h1>

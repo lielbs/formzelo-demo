@@ -48,3 +48,14 @@ export function ensureContrast(fg: string, bg: string, target = 4.5): string {
   }
   return towards;
 }
+
+/**
+ * The same, for text that sits on several of the theme's surfaces (cards, tinted panels, the page):
+ * it must reach `target` on every one of them. Backgrounds of one theme share a lightness side,
+ * so moving towards black (or white) for the hardest one keeps the others passing.
+ */
+export function ensureContrastOn(fg: string, bgs: string[], target = 4.5): string {
+  const hardest = [...bgs].sort((a, b) => contrastRatio(fg, a) - contrastRatio(fg, b))[0] ?? '#FFFFFF';
+  const out = ensureContrast(fg, hardest, target);
+  return bgs.every((bg) => contrastRatio(out, bg) >= 4.5) ? out : ensureContrast(fg, hardest, 7);
+}

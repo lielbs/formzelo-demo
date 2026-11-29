@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ImagePicker } from '../../components/ImagePicker';
+import { useNavBack } from '../../components/NavBar';
 import { SaveStatus } from '../../components/SaveStatus';
 import { useToast } from '../../components/Toast';
 import { useDraftAutosave } from '../../lib/useDraftAutosave';
@@ -59,7 +60,7 @@ export function PublicPagesStudio() {
   if (!venue.data.draft || (venue.data.role !== 'owner' && venue.data.role !== 'manager')) {
     return (
       <div className="mx-auto max-w-3xl">
-        <Link to={`/app/tables/${venueId}`} className="text-sm text-ink-muted hover:text-ink">← {venue.data.name}</Link>
+        <Link to={`/app/tables/${venueId}`} className="fz-crumb text-sm text-ink-muted hover:text-ink">← {venue.data.name}</Link>
         <Hint tone="warn">רק בעלים או מנהל/ת של המקום יכולים לעצב את דפי ההזמנה.</Hint>
       </div>
     );
@@ -118,6 +119,7 @@ function Studio({ venue, reload }: { venue: VenueDetail; reload: () => Promise<v
     await autosave.flush();
     navigate(to);
   };
+  useNavBack({ label: venue.name, onBack: () => void leave(`/app/tables/${venue.id}`) });
 
   const assetIds = useMemo(() => new Set((media.data?.assets ?? []).map((a) => a.id)), [media.data]);
   const problems = useMemo(() => (pages && media.data ? publicPagesProblems(pages, assetIds) : []), [pages, media.data, assetIds]);
@@ -153,7 +155,7 @@ function Studio({ venue, reload }: { venue: VenueDetail; reload: () => Promise<v
 
   return (
     <div className="mx-auto max-w-7xl pb-6">
-      <button type="button" onClick={() => leave(`/app/tables/${venue.id}`)} className="min-h-[44px] text-sm text-ink-muted hover:text-ink">← {venue.name}</button>
+      <button type="button" onClick={() => leave(`/app/tables/${venue.id}`)} className="fz-crumb min-h-[44px] text-sm text-ink-muted hover:text-ink">← {venue.name}</button>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold">עיצוב דפי ההזמנה</h1>

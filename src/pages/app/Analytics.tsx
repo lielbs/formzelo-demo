@@ -80,7 +80,7 @@ export function Analytics() {
         actions={
           <>
             <label className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm shadow-card">
-              <input type="checkbox" className="h-4 w-4 accent-[#E96B3D]" checked={includeDemo} onChange={(e) => setIncludeDemo(e.target.checked)} />
+              <input type="checkbox" role="switch" className="fz-switch shrink-0" checked={includeDemo} onChange={(e) => setIncludeDemo(e.target.checked)} />
               כולל נתוני דמו
             </label>
             <div role="tablist" aria-label="טווח זמן" className="fz-seg">
