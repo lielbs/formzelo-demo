@@ -458,3 +458,51 @@ html.fz-dark :is(.text-violet-900):not(:is(.fz, .fz-light, .fz-phone-frame) *) {
 html.fz-dark :is(.border-orange-300):not(:is(.fz, .fz-light, .fz-phone-frame) *) { border-color: rgb(233 107 61 / 0.45); }
 /* Dark badges (e.g. "completed") stay quiet in dark mode instead of becoming bright keys. */
 html.fz-dark .fz-badge-dark.bg-midnight { background-color: rgb(255 255 255 / 0.1); color: rgb(var(--fz-ink)); }
+
+/* =====================================================================================
+ * iOS foundations (docs/IOS_PREMIUM_PLAN_2026-11.md, stage 1)
+ * ===================================================================================== */
+
+/* viewport-fit=cover lets the page reach under the sensor housing in landscape: pad the sides.
+ * (Fixed bars and sheets pad themselves; the bottom inset is in --fz-tabbar and in each sheet.) */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Fields at 16px on touch screens: below that, iPhone zooms the page in on focus and the screen jumps.
+ * Customer flows (.fz) and their previews keep the business's own type. */
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(:is(.fz, .fz-phone-frame) *) {
+    font-size: 16px !important;
+  }
+}
+
+/* Taps behave like an app: no accidental text selection on controls, and an inner list or sheet
+ * that reaches its end does not drag the whole page with it. */
+:is(button, summary, [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"]) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html { overscroll-behavior-x: none; }
+:is([role="dialog"], [role="dialog"] .overflow-y-auto, .fz-tabs, .fz-phone-frame, .hs-sheet, .hs-panel) {
+  overscroll-behavior: contain;
+}
+
+/* The iPhone's own typeface (San Francisco, with its Hebrew) for the staff app on Apple devices.
+ * Customer forms, guest pages and their previews keep the font the business chose. */
+@supports (font: -apple-system-body) {
+  :is(.fz-app, .fz-tables) {
+    font-family: -apple-system, system-ui, var(--fz-font), sans-serif;
+  }
+  :is(.fz-app, .fz-tables) :is(.fz-guest, .fz-phone-frame, .fz-light) {
+    font-family: var(--fz-font), Rubik, system-ui, sans-serif;
+  }
+}
+
+/* iOS text sizes on phones: subheadline 15/20 and body 17/22 instead of the web's 14 and 16
+ * (captions stay 12/16; page titles are 34/41 large titles in PageHeader). */
+@media (max-width: 639px) {
+  .fz-app .text-sm:not(:is(.fz, .fz-phone-frame, .fz-guest, .fz-light) *) { font-size: 15px; line-height: 20px; }
+  .fz-app .text-base:not(:is(.fz, .fz-phone-frame, .fz-guest, .fz-light) *) { font-size: 17px; line-height: 22px; }
+}

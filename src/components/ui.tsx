@@ -210,7 +210,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
     <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
-        <h1 className="text-[30px] font-bold leading-[1.1] tracking-[var(--fz-tracking-title)] text-ink [overflow-wrap:break-word] [text-wrap:balance] sm:text-[34px]">{title}</h1>
+        <h1 className="text-[34px] font-bold leading-[41px] tracking-[var(--fz-tracking-title)] text-ink [overflow-wrap:break-word] [text-wrap:balance] sm:leading-[1.1]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted [text-wrap:pretty]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
