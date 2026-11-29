@@ -27,7 +27,7 @@ test.beforeAll(async ({ browser }) => {
   const host = biz.hosts[0]!.id;
   const day = today();
   for (const party of [2, 4, 3]) {
-    await asUser(host, 'select public.tables_staff_create_reservation($1,$2,$3)', [venue.id, JSON.stringify({ source: 'walk_in', date: day, party, name: `מזדמנים ${party}`, seatNow: true }), crypto.randomUUID()]);
+    await asUser(host, 'select public.tables_staff_create_reservation($1,$2,$3)', [venue.id, JSON.stringify({ source: 'walk_in', date: day, party, name: `קבוצת בדיקה ${party}`, seatNow: true }), crypto.randomUUID()]);
   }
   let i = 0;
   for (const time of ['20:00', '21:00', '22:00']) {
@@ -83,7 +83,7 @@ test('the owner reads the daily, weekly and monthly reports, downloads a CSV and
   expect(csv.charCodeAt(0)).toBe(0xfeff);
   expect(csv).toContain('תאריך,יום,משמרת');
   expect(csv).toContain(today());
-  for (const n of [...NAMES, 'מזדמנים', '050-777']) expect(csv).not.toContain(n);
+  for (const n of [...NAMES, 'קבוצת בדיקה', '050-777']) expect(csv).not.toContain(n);
 
   // Print (PDF): the browser's print dialog opens.
   await page.getByRole('button', { name: 'ייצוא' }).click();
