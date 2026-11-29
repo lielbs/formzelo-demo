@@ -188,7 +188,7 @@ export function ReportsPage() {
           </button>
           {kind === 'range' && <Segmented label="אורך הטווח" value={String(days) as `${RangeDays}`} onChange={(d) => go({ days: Number(d) as RangeDays, date: null })}
             options={RANGE_DAYS.map((d) => ({ value: String(d) as `${RangeDays}`, label: `${d} ימים` }))} />}
-          {at && <button type="button" onClick={() => go({ date: null })} className="text-sm font-medium text-orange-800 underline-offset-2 hover:underline">
+          {at && <button type="button" onClick={() => go({ date: null })} className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-orange-800 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange">
             {kind === 'day' ? 'להיום' : kind === 'week' ? 'לשבוע האחרון' : kind === 'month' ? 'לחודש האחרון' : 'לטווח האחרון'}
           </button>}
         </div>

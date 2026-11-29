@@ -150,6 +150,7 @@ jobs:
           e2e/tables/busy-shift.spec.ts
           e2e/tables/owner.spec.ts
           e2e/tables/access.spec.ts
+          e2e/tables/reports.spec.ts
 
       - name: Stop isolated local Supabase
         if: always()
