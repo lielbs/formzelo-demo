@@ -100,6 +100,47 @@ const MENU_ROWS = [
 const ANALYTICS_DAYS = Array.from({ length: 28 }, (_, i) => { const d = new Date(Date.UTC(2026, 9, 31 + i)); const r = 30 + ((i * 7) % 25);
   return { date: d.toISOString().slice(0, 10), reservations: r, coversBooked: r * 3, coversServed: r * 3 - 9, cancelled: 3, noShows: 2, completed: r - 6, seatMinutesUsed: 9000 + i * 100, seatMinutesAvailable: 20000 }; });
 
+/** tables_report for any range: a fictional bar with busy weekends, a quiet Tuesday and a few no-shows. */
+function mockReport(from, to) {
+  const days = [];
+  for (let d = new Date(`${from}T00:00:00Z`); d <= new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
+  const seats = TABLES.reduce((s, t) => s + t.maxCovers, 0);
+  const open = (23 * 60 + 30 - 19 * 60) + 120;
+  const byShift = days.map((date, i) => {
+    const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const load = [0.55, 0.45, 0.22, 0.5, 0.62, 0.86, 0.74][dow] + ((i * 7) % 5) / 100;
+    const reservations = Math.round(12 + load * 40);
+    const coversBooked = Math.round(reservations * 2.6);
+    const noShows = (i % 3 === 0) ? 2 : 1;
+    const cancelled = 1 + (i % 2);
+    const completed = reservations - noShows - cancelled - (date === DATE ? 6 : 0);
+    return { date, serviceKey: 'night', serviceName: 'ערב', closed: false, reservations, coversBooked, coversServed: coversBooked - Math.round((noShows + cancelled) * 2.6),
+      cancelled, noShows, completed, walkIns: Math.round(load * 6), seatMinutesUsed: Math.round(seats * open * load), seatMinutesAvailable: seats * open, openMinutes: open,
+      seatedMinutesTotal: completed * (88 + (i % 4) * 3), seatedSample: completed };
+  });
+  const n = days.length;
+  const halfHours = ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00'].map((slot, k) => {
+    const w = [0.04, 0.06, 0.12, 0.16, 0.22, 0.18, 0.11, 0.07, 0.04][k];
+    return { slot, bookings: Math.max(1, Math.round(n * 38 * w / 2.6)), covers: Math.max(1, Math.round(n * 38 * w)) };
+  });
+  const zoneName = (id) => ZONES.find((z) => z.id === id)?.name ?? 'אולם';
+  const tables = TABLES.map((t, i) => ({ id: t.id, label: t.label, zone: zoneName(t.zoneId), seats: t.maxCovers, active: true,
+    turns: Math.max(0, Math.round(n * (1.6 - (i % 5) * 0.3))), covers: Math.round(n * (1.6 - (i % 5) * 0.3) * Math.min(t.maxCovers, 3)), seatedMinutes: Math.round(n * (1.6 - (i % 5) * 0.3) * 92) }));
+  return { timezone: 'Asia/Jerusalem', from, to, byShift, halfHours,
+    partySizes: [{ bucket: '1-2', reservations: n * 22, noShows: n, completed: n * 20, seatedMinutesTotal: n * 20 * 82, seatedSample: n * 20 },
+      { bucket: '3-4', reservations: n * 12, noShows: Math.round(n / 2), completed: n * 11, seatedMinutesTotal: n * 11 * 98, seatedSample: n * 11 },
+      { bucket: '5-6', reservations: n * 3, noShows: Math.round(n / 3), completed: n * 2, seatedMinutesTotal: n * 2 * 115, seatedSample: n * 2 },
+      { bucket: '7+', reservations: Math.ceil(n / 3), noShows: 0, completed: Math.ceil(n / 3), seatedMinutesTotal: Math.ceil(n / 3) * 130, seatedSample: Math.ceil(n / 3) }],
+    leadTime: { sameDay: n * 14, days1to2: n * 11, days3to7: n * 7, over7: n * 3 },
+    cancellations: { total: n * 2, byGuest: Math.round(n * 1.6), byStaff: Math.round(n * 0.4), other: 0, under2h: Math.round(n * 0.5), hours2to24: Math.round(n * 0.8), over24h: Math.round(n * 0.7) },
+    arrivals: { sample: n * 30, onTime: n * 24, late15to30: n * 5, lateOver30: n },
+    tables, combinedVisits: Math.round(n * 1.5),
+    guests: { visits: n * 30, distinct: n * 26, returning: Math.round(n * 7.5), unknown: n * 4 },
+    waitlist: { joined: n * 4, seated: n * 3, left: n, waitSample: n * 3, avgWaitMinutes: 22, avgQuotedMinutes: 18 },
+    approvals: { manual: Math.round(n / 2), answered: Math.round(n / 2), expired: 0, avgResponseMinutes: 14 },
+    services: [{ key: 'night', name: 'ערב', durationMinutes: 120 }] };
+}
+
 const publicVenue = (now) => ({ slug: SLUG, name: 'Indigo 8', timezone: 'Asia/Jerusalem', paused: false, address: DRAFT.basics.address, phone: DRAFT.basics.phone, venueType: 'bar', intro: DRAFT.guest.intro, terms: DRAFT.guest.terms, showWhatsapp: true,
   policy: { minParty: 1, maxParty: 10, horizonDays: 30, leadMinutes: 0, cancelCutoffMinutes: 60, modifyCutoffMinutes: 60, allowGuestModify: true, zoneChoice: false, waitlistPublic: true },
   zones: [], services: DRAFT.services, brand: { displayName: null, palette: { primary: '#E0479E' } }, serverNow: now.toISOString(), assetOwner: ORG_ID, brandKit: null, pages: PAGES });
@@ -119,7 +160,8 @@ const answer = (fn, b, now) => ({
   tables_menu_list: () => MENU_ROWS,
   tables_menu_save: () => ({ lockVersion: ++lock, problems: [] }),
   tables_menu_publish: () => ({ versionNumber: 6 }),
-  tables_analytics: () => ({ timezone: 'Asia/Jerusalem', from: b.p_from, to: b.p_to, days: ANALYTICS_DAYS, sources: { online: 520, phone: 140, walk_in: 90, waitlist: 30 }, approvals: { auto: 700, manual: 60 }, seated: { avgMinutes: 104, sample: 600 }, waitlist: { closed: 80, seated: 55, abandoned: 25 } }),
+  tables_report: () => mockReport(b.p_from, b.p_to),
+  tables_analytics: () => ({ timezone: 'Asia/Jerusalem', from: b.p_from, to: b.p_to, days: b.p_from ? mockReport(b.p_from, b.p_to).byShift : ANALYTICS_DAYS, sources: { online: 520, phone: 140, walk_in: 90, waitlist: 30 }, approvals: { auto: 700, manual: 60 }, seated: { avgMinutes: 104, sample: 600 }, waitlist: { closed: 80, seated: 55, abandoned: 25 } }),
   tables_shift: () => shift(now),
   tables_waitlist: () => WAITLIST,
   tables_reservation_detail: () => { const r = RESERVATIONS.find((x) => x.id === b.p_reservation_id) ?? RESERVATIONS[0];

@@ -129,10 +129,10 @@ for (const theme of THEMES) {
     await page.goto(`/app/tables/${venue.id}/menus`);
     await expect(page.getByRole('heading', { name: 'תפריטים' })).toBeVisible();
     await sweep(page, 'owner-menus', theme);
-    await page.goto(`/app/tables/${venue.id}/analytics`);
-    await expect(page.getByRole('heading', { name: 'נתונים' })).toBeVisible();
+    await page.goto(`/app/tables/${venue.id}/reports`);
+    await expect(page.getByRole('heading', { name: 'דוחות', level: 1 })).toBeVisible();
     await page.waitForTimeout(500);
-    await sweep(page, 'owner-analytics', theme);
+    await sweep(page, 'owner-reports', theme);
     await ctx.close();
   });
 

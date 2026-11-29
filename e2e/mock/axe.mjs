@@ -20,7 +20,7 @@ const SIZES = {
 };
 const TABLES = [
   ['dashboard', '/app', true], ['tables-home', '/app/tables', true], ['venue', `/app/tables/${VENUE_ID}`, true], ['setup', `/app/tables/${VENUE_ID}/setup`, true],
-  ['menus', `/app/tables/${VENUE_ID}/menus`, true], ['design', `/app/tables/${VENUE_ID}/design`, true], ['analytics', `/app/tables/${VENUE_ID}/analytics`, true],
+  ['menus', `/app/tables/${VENUE_ID}/menus`, true], ['design', `/app/tables/${VENUE_ID}/design`, true], ['reports', `/app/tables/${VENUE_ID}/reports`, true],
   ['live', LIVE, true], ['live-add', `${LIVE}?add=1`, true], ['guest-book', `/t/${SLUG}`, false], ['guest-menu', `/t/${SLUG}/menu`, false],
   ['guest-waitlist', `/t/${SLUG}/waitlist`, false], ['guest-manage', '/t/r#t=Tokxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', false],
   ['guest-wl-status', '/t/w#t=Wxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', false],

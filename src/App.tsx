@@ -16,7 +16,7 @@ const named = <K extends string>(loader: () => Promise<Record<K, ComponentType>>
   return lazy(() => loader().then((m) => ({ default: m[name] })));
 };
 const STAFF = ['Dashboard', 'WorkflowList', 'WorkflowNew', 'WorkflowEditor', 'Requests', 'RequestDetail', 'Analytics', 'Settings', 'BrandKitPage',
-  'TablesHome', 'VenueOverview', 'VenueSetup', 'MenusPage', 'AnalyticsPage', 'HostShift', 'PublicPagesStudio'];
+  'TablesHome', 'VenueOverview', 'VenueSetup', 'MenusPage', 'ReportsPage', 'HostShift', 'PublicPagesStudio'];
 const GUEST = ['BookingPage', 'MenuPage', 'ManagePage', 'WaitlistJoinPage'];
 
 /**
@@ -73,7 +73,7 @@ const TablesHome = named(() => import('./tables/owner/TablesHome'), 'TablesHome'
 const VenueOverview = named(() => import('./tables/owner/VenueOverview'), 'VenueOverview');
 const VenueSetup = named(() => import('./tables/owner/VenueSetup'), 'VenueSetup');
 const MenusPage = named(() => import('./tables/owner/MenusPage'), 'MenusPage');
-const AnalyticsPage = named(() => import('./tables/owner/AnalyticsPage'), 'AnalyticsPage');
+const ReportsPage = named(() => import('./tables/owner/ReportsPage'), 'ReportsPage');
 const HostShift = named(() => import('./tables/host/HostShift'), 'HostShift');
 const BookingPage = named(() => import('./tables/public/BookingPage'), 'BookingPage');
 const ManagePage = named(() => import('./tables/public/ManagePage'), 'ManagePage');
@@ -137,7 +137,9 @@ export function App() {
             <Route path="tables/:venueId/setup" element={live(<VenueSetup />, true)} />
             <Route path="tables/:venueId/menus" element={live(<MenusPage />, true)} />
             <Route path="tables/:venueId/design" element={live(<PublicPagesStudio />, true)} />
-            <Route path="tables/:venueId/analytics" element={live(<AnalyticsPage />, true)} />
+            <Route path="tables/:venueId/reports" element={live(<ReportsPage />, true)} />
+            {/* The former "נתונים" screen is the range tab of the reports now. */}
+            <Route path="tables/:venueId/analytics" element={<Navigate to="../reports?kind=range" relative="path" replace />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

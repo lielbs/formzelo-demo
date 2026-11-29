@@ -295,3 +295,16 @@ html.fz-dark .border-orange-400 { border-color: #c2410c; }
 html .fz-pp[data-pp-tone="dark"] .pp-danger, html.fz-dark .fz-guest .pp-danger { color: #fca5a5; border-color: rgb(252 165 165 / 0.45); }
 html .fz-pp[data-pp-tone="dark"] .pp-warn, html.fz-dark .fz-guest .pp-warn { color: #fcd34d; }
 html .fz-guest .pp-chip-on .pp-warn { color: inherit; }
+
+/* Owner reports printed or saved as PDF (A4): the report only, without the app frame. Folded parts
+   are opened and dark mode is switched off by the page itself just before printing. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .fz-app:has(.fz-report) { padding: 0 !important; }
+  .fz-app:has(.fz-report) > :not(main), body:has(.fz-report) .fz-dock { display: none !important; }
+  .fz-app:has(.fz-report) > main { max-width: none; padding: 0 !important; }
+  .fz-report { max-width: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .fz-report .fz-card { box-shadow: none; border: 1px solid #e5e7eb; break-inside: avoid; }
+  .fz-report .rp-section { break-inside: auto; }
+  .fz-report table tr, .fz-report .rp-barlist, .fz-report .rp-tile { break-inside: avoid; }
+}

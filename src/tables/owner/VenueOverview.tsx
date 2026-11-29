@@ -70,15 +70,15 @@ export function VenueOverview() {
         <Today venueId={venue.id} timezone={venue.timezone} />
       )}
 
-      {published && canManage && (
+      {published && (canManage || venue.role === 'viewer') && (
         <nav aria-label="ניהול המקום" className="mt-6">
           <ul className="grid gap-px overflow-hidden rounded-2xl bg-ink/[0.08] shadow-card sm:grid-cols-2">
             {[
               { to: 'setup', icon: Settings2, title: 'שעות, שולחנות וכללים', hint: 'מתי פתוח, המפה ומי מאשר' },
               { to: 'menus', icon: BookOpen, title: 'תפריטים', hint: 'מנות, מחירים ותמונות' },
               { to: 'design', icon: Palette, title: 'עיצוב דפי ההזמנה', hint: 'איך האורחים רואים את המקום' },
-              { to: 'analytics', icon: BarChart3, title: 'נתונים', hint: 'הזמנות, סועדים ושעות עומס' },
-            ].map(({ to, icon: Icon, title, hint }) => (
+              { to: 'reports', icon: BarChart3, title: 'דוחות', hint: 'יומי, שבועי וחודשי, עם תובנות' },
+            ].filter((x) => canManage || x.to === 'reports').map(({ to, icon: Icon, title, hint }) => (
               <li key={to} className="bg-white">
                 <Link to={`/app/tables/${venue.id}/${to}`} className="flex min-h-[64px] items-center gap-3 px-4 py-3 hover:bg-cloud-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange">
                   <Icon className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />

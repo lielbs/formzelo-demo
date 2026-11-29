@@ -21,7 +21,7 @@ const ROUTE_TITLES: [RegExp, string][] = [
   [/^\/app\/tables\/[^/]+$/, 'שולחנות · המקום'],
   [/^\/app\/tables\/[^/]+\/setup$/, 'שולחנות · הקמה'],
   [/^\/app\/tables\/[^/]+\/menus$/, 'שולחנות · תפריטים'],
-  [/^\/app\/tables\/[^/]+\/analytics$/, 'שולחנות · נתונים'],
+  [/^\/app\/tables\/[^/]+\/reports$/, 'שולחנות · דוחות'],
   [/^\/operator$/, 'מסוף מפעיל'],
   [/^\/invite$/, 'הצטרפות'],
   [/^\/reset$/, 'סיסמה חדשה'],
