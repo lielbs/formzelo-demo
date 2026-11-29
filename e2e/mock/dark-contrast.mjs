@@ -81,7 +81,8 @@ for (const [name, path, signedIn, act] of screens) {
       const checked = await t.getAttribute('aria-checked', { timeout: 2000 }).catch(() => null);
       if (selected === 'true' || checked === 'true') continue;
       await t.click({ timeout: 3000 }).catch(() => {});
-      await page.waitForTimeout(500);
+      // Let entry animations finish: text mid-fade is not what the reader sees.
+      await page.waitForTimeout(1300);
       await check(page, name, `tab: ${label}`);
     }
     // Every closed disclosure.

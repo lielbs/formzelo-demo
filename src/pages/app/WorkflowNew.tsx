@@ -392,7 +392,7 @@ export function WorkflowNew() {
                         <li key={n}>{n}</li>
                       ))}
                     </ul>
-                    <p className="mt-1.5 text-xs text-amber-800/80">ההערות נשמרות בטיוטה ומוצגות בסטודיו — לא ללקוחות.</p>
+                    <p className="mt-1.5 text-xs text-amber-800">ההערות נשמרות בטיוטה ומוצגות בסטודיו — לא ללקוחות.</p>
                   </div>
                 )}
                 {draft.config.booking?.enabled && (
