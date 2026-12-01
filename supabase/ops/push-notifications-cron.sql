@@ -6,7 +6,8 @@
 -- pg_cron and pg_net are included in Supabase at no extra cost. The sender needs the secrets
 -- APNS_KEY_P8, APNS_KEY_ID and APNS_TEAM_ID; until they are set it sends nothing.
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+-- In the extensions schema (Supabase advisor: never public). Applied to production on 2026-12-01.
+create extension if not exists pg_net schema extensions;
 
 create or replace function private.push_wake_sender()
 returns trigger
