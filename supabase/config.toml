@@ -434,3 +434,8 @@ verify_jwt = false
 # what the database hands it as due, once; extra calls send nothing.
 [functions.tables-push-reminders]
 verify_jwt = false
+
+# Account holders' push notifications to the iOS app (supabase/ops/push-notifications-cron.sql wakes
+# it). Idempotent: it only sends what the database hands it as due, once; extra calls send nothing.
+[functions.push-notifications]
+verify_jwt = false
