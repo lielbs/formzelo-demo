@@ -1,9 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { handleAccountOnboarding } from '../_shared/accountOnboarding.ts';
+import { webAndAppOrigins } from '../_shared/origins.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const allowedOrigin = Deno.env.get('FORMANGLE_APP_ORIGIN')!;
+// The web app and the iOS app (its screens call this function too): see _shared/origins.ts.
+const allowedOrigin = webAndAppOrigins(Deno.env.get('FORMANGLE_APP_ORIGIN'));
 const service = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
 Deno.serve((request) => handleAccountOnboarding(request, {

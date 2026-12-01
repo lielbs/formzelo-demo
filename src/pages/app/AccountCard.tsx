@@ -3,10 +3,11 @@
  * Deleting ends access to every business at once; a business the person runs alone is closed too.
  */
 import { LogOut, Trash2, UserRound } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import { confirmAction } from '../../components/Confirm';
 import { Button, Card } from '../../components/ui';
+import { NATIVE_BUILD } from '../../lib/native';
 import { deleteMyAccount } from '../../production/admin';
 
 export function AccountCard() {
@@ -41,6 +42,8 @@ export function AccountCard() {
           מחיקת החשבון
         </Button>
       </div>
+      {/* App Review 5.1.1: the privacy notice is reachable inside the iOS app. */}
+      {NATIVE_BUILD && <p className="mt-4 text-sm"><Link to="/privacy" className="font-medium text-orange-700 underline underline-offset-2">פרטיות ותנאי שימוש</Link></p>}
     </Card>
   );
 }

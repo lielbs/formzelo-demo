@@ -27,6 +27,7 @@ import { framedByOtherOrigin, isFrameProtectedPath, routePath } from './lib/fram
 import { BASE_PATH } from './lib/links';
 import { installPressFeedback } from './lib/press';
 import { installErrorReporting } from './lib/errorReport';
+import { startNative } from './lib/native';
 
 // Reopen a deep link that the site-wide 404 page sent here (see public/site-fallback.js): the demo
 // at the root takes non-/live paths; the production app at /live/ takes its own.
@@ -43,6 +44,8 @@ try {
 
 installPressFeedback();
 installErrorReporting();
+// The iOS app only: links to Safari, refresh when the app comes back (src/lib/native.ts).
+startNative();
 
 const root = createRoot(document.getElementById('root')!);
 if (isFrameProtectedPath(routePath(window.location.pathname, BASE_PATH)) && framedByOtherOrigin(window)) {

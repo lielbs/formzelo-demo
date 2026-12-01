@@ -5,6 +5,7 @@ import { runtimeConfiguration } from '../production/runtime';
 import { getProductionSupabaseClient } from '../production/supabaseClient';
 import { resolveWorkforceAccess, sameAccess, type WorkforceAccess } from './session';
 import { clearLoadCache } from '../lib/loadCache';
+import { forgetThisDevice } from '../lib/push';
 
 type AuthState =
   | { kind: 'demo' }
@@ -107,6 +108,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     if (!client) return;
     refreshGeneration.current += 1;
+    // iOS app: this iPhone stops getting the person's notifications (needs the session, so first).
+    await forgetThisDevice();
     const { error } = await client.auth.signOut({ scope: 'local' });
     if (error) {
       setState({ kind: 'error', message: 'ההתנתקות נכשלה. נסו שוב.' });

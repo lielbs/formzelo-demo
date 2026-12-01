@@ -7,6 +7,10 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   /** 'true' shows the guest reminders (see src/tables/features.ts). */
   readonly VITE_TABLES_REMINDERS?: string;
+  /** '1' in the iOS app build (scripts/build-native.mjs, src/lib/native.ts). */
+  readonly VITE_NATIVE?: string;
+  /** Public address of the web app; shared links are built from it when set (the iOS app). */
+  readonly VITE_PUBLIC_APP_URL?: string;
 }
 
 interface ImportMeta {

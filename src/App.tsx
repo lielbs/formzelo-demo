@@ -4,6 +4,8 @@ import { Route, Routes, useLocation, Navigate } from 'react-router-dom';
 import { ProductionRouteBoundary } from './auth/ProductionRouteBoundary';
 import { PageLoader } from './components/ui';
 import { applyRouteMeta, pageTitle } from './lib/meta';
+import { NATIVE_BUILD } from './lib/native';
+import { NativePush } from './components/NativePush';
 import { NotFound } from './pages/NotFound';
 import { TablesRoot } from './tables/theme';
 
@@ -86,6 +88,12 @@ const PublicPagesStudio = named(() => import('./tables/owner/PublicPagesStudio')
 /** Tables needs the real server: in the local demo these routes show the not-found page instead of simulating. */
 const live = (el: JSX.Element, owner = false) => (runtimeConfiguration.mode === 'production' ? <TablesRoot owner={owner}>{el}</TablesRoot> : <NotFound />);
 
+/**
+ * The iOS app is the business tool only: no marketing, pricing or demo pages (App Review 3.1.1),
+ * and no operator console (that stays on the web). Those addresses land on the app's home.
+ */
+const web = (el: JSX.Element) => (NATIVE_BUILD ? <Navigate to="/app" replace /> : el);
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -101,17 +109,18 @@ export function App() {
   return (
     <>
       <ScrollToTop />
+      <NativePush />
       <Preload />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={runtimeConfiguration.mode === 'production' ? <Navigate to="/app" replace /> : <Landing />} />
-          <Route path="/demo" element={<Demo />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/themes" element={<Themes />} />
-          <Route path="/tour" element={<Tour />} />
+          <Route path="/demo" element={web(<Demo />)} />
+          <Route path="/pricing" element={web(<Pricing />)} />
+          <Route path="/themes" element={web(<Themes />)} />
+          <Route path="/tour" element={web(<Tour />)} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/invite" element={<InviteAccept />} />
-          <Route path="/operator" element={<Operator />} />
+          <Route path="/operator" element={web(<Operator />)} />
           <Route path="/reset" element={<ResetPassword />} />
           <Route path="/f/:slug" element={<PublicFlow />} />
           <Route path="/track" element={<Track />} />

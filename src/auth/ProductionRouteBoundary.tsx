@@ -1,7 +1,10 @@
 import { Building2, LogOut, ShieldCheck } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Logo } from '../components/Brand';
-import { Button, ButtonLink, Card, ErrorState, FieldLabel, Input, PageLoader } from '../components/ui';
+import { Button, ButtonLink, buttonClass, Card, ErrorState, FieldLabel, Input, PageLoader } from '../components/ui';
+import { PUBLIC_APP_URL } from '../lib/links';
+import { NATIVE_BUILD } from '../lib/native';
 import { isPlatformOperator } from '../production/admin';
 import { useAuth } from './AuthProvider';
 
@@ -50,6 +53,8 @@ function SignIn() {
       <p className="mt-5 text-xs leading-5 text-ink-muted">
         אין עדיין חשבון? הכניסה הראשונה היא מקישור ההזמנה שקיבלתם. שכחתם סיסמה? בקשו מבעל/ת העסק או מ־RockStack קישור לבחירת סיסמה חדשה.
       </p>
+      {/* The iOS app links its privacy notice before sign-in too (App Review 5.1.1). */}
+      {NATIVE_BUILD && <p className="mt-3 text-xs"><Link to="/privacy" className="font-medium text-orange-700 underline underline-offset-2">פרטיות ותנאי שימוש</Link></p>}
     </AccessPage>
   );
 }
@@ -78,7 +83,10 @@ function NoMembership({ email, onSignOut }: { email: string | null; onSignOut: (
           : 'החשבון הזה עוד לא שייך לאף עסק. אם קיבלתם קישור הזמנה, פתחו אותו שוב. אם התחברתם בחשבון הלא נכון, התנתקו והתחברו עם הכתובת שאליה נשלחה ההזמנה.'}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        {operator && <ButtonLink to="/operator" icon={Building2}>למסוף המפעיל</ButtonLink>}
+        {/* The operator console is not part of the iOS app: there it opens on the web, in Safari. */}
+        {operator && (NATIVE_BUILD
+          ? <a href={`${PUBLIC_APP_URL}/operator`} target="_blank" rel="noopener noreferrer" className={buttonClass()}><Building2 className="h-4 w-4" aria-hidden />למסוף המפעיל באתר</a>
+          : <ButtonLink to="/operator" icon={Building2}>למסוף המפעיל</ButtonLink>)}
         <Button variant="secondary" icon={LogOut} onClick={onSignOut}>התנתקות</Button>
       </div>
     </AccessPage>

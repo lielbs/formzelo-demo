@@ -1060,6 +1060,24 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"push_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"push_register_device":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"push_result":
+{ Args: { "p_id": string,"p_outcome": string }; Returns: undefined
+                           },
+"push_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"push_unregister_device":
+{ Args: { "p_token": string }; Returns: undefined
+                           },
+"push_update_preference":
+{ Args: { "p_enabled": boolean,"p_kind": string }; Returns: Json
+                           },
 "register_organization_asset":
 { Args: { "p_height": number,"p_id": string,"p_kind": string,"p_mime": string,"p_name": string,"p_organization_id": string,"p_width": number }; Returns: {
               "bytes": number,

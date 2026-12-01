@@ -3,6 +3,8 @@
  * other phones and computers in their calendar app. Times are floating (no time zone), so the
  * event lands at the clock time the customer chose, in their own calendar.
  */
+import { saveText } from './files';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const escapeText = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (c) => `\\${c}`);
 
@@ -44,12 +46,7 @@ export function icsFor(e: CalendarEvent, now = new Date()): string | null {
   ].join('\r\n');
 }
 
+/** Downloads the .ics on the web; in the iOS app the share sheet offers adding it to Calendar. */
 export function downloadIcs(ics: string, name: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  a.download = `${name}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  void saveText(ics, `${name}.ics`, 'text/calendar;charset=utf-8');
 }

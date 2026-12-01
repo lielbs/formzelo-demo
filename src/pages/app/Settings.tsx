@@ -7,10 +7,12 @@ import { Badge, Button, Card, FieldLabel, Input, Modal, PageHeader, Spinner } fr
 import { ThemeChoice } from '../../tables/theme';
 import { useActiveOrg, useRepo, useRepoQuery } from '../../data/store';
 import { formatDate, formatNumber } from '../../lib/format';
+import { saveText } from '../../lib/files';
 import { PaymentConnectors } from './PaymentConnectors';
 import { runtimeConfiguration } from '../../production/runtime';
 import { TeamCard } from './TeamCard';
 import { AccountCard } from './AccountCard';
+import { NotificationsCard } from './NotificationsCard';
 import { useAccess } from '../../production/access';
 
 interface FormValues {
@@ -54,13 +56,7 @@ export function Settings() {
 
   const exportJson = async () => {
     const data = await repo.exportWorkspace(org.id);
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `formangle-${org.slug}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await saveText(JSON.stringify(data, null, 2), `formangle-${org.slug}-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
     toast('קובץ הגיבוי נוצר');
   };
 
@@ -72,7 +68,7 @@ export function Settings() {
   if (access === 'tables') return (
     <>
       <PageHeader title="החשבון שלי" description={`גישה לשולחנות של ${org.name}`} />
-      <div className="grid max-w-lg gap-6"><Card className="p-5"><ThemeChoice /></Card><AccountCard /></div>
+      <div className="grid max-w-lg gap-6"><Card className="p-5"><ThemeChoice /></Card><NotificationsCard /><AccountCard /></div>
     </>
   );
 
@@ -202,6 +198,7 @@ export function Settings() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {runtimeConfiguration.mode === 'demo' && <PaymentConnectors />}
         <Card className="p-5"><ThemeChoice /></Card>
+        {runtimeConfiguration.mode === 'production' && <NotificationsCard />}
         {runtimeConfiguration.mode === 'production' && <AccountCard />}
       </div>
 

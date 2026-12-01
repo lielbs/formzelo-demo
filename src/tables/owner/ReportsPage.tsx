@@ -9,6 +9,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { GroupedBars, HeatGrid } from '../../components/charts/Bars';
 import { useNavBack } from '../../components/NavBar';
 import { Button, Card, ErrorState, Spinner, cx } from '../../components/ui';
+import { printScreen, saveText } from '../../lib/files';
 import { analytics, analyticsMore, getVenue, report } from '../data/client';
 import { csvName, shiftsCsv, tablesCsv } from '../domain/csv';
 import { headline, insights } from '../domain/insights';
@@ -66,14 +67,8 @@ function usePrintLayout() {
   }, []);
 }
 
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+/** A download on the web; the share sheet in the iOS app (save to Files, Numbers, email). */
+const download = (name: string, text: string) => void saveText(text, name, 'text/csv;charset=utf-8');
 
 function ExportMenu({ period, data }: { period: Period; data: ReportResult }) {
   const [open, setOpen] = useState(false);
@@ -93,7 +88,7 @@ function ExportMenu({ period, data }: { period: Period; data: ReportResult }) {
       <Button variant="secondary" icon={Download} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>ייצוא</Button>
       {open && (
         <div className="absolute end-0 z-30 mt-2 w-60 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-ink/[0.08]" role="group" aria-label="ייצוא הדוח">
-          <button type="button" className={item} onClick={() => { setOpen(false); setTimeout(() => window.print(), 50); }}>
+          <button type="button" className={item} onClick={() => { setOpen(false); setTimeout(() => void printScreen(`Formangle · ${KIND_TITLE[period.kind]}`), 50); }}>
             <Printer className="h-4 w-4 text-ink-muted" aria-hidden /> שמירה כ־PDF או הדפסה
           </button>
           <button type="button" className={item} onClick={() => { setOpen(false); download(csvName(period.kind, period.from, 'shifts'), shiftsCsv(data)); }}>
