@@ -293,7 +293,10 @@ jobs:
             [ -f "$f" ] || continue
             if grep -qsE "https?://localhost|127\.0\.0\.1:" "$f"; then echo "::error::a localhost URL is in $(basename "$f")"; exit 1; fi
           done
-          if grep -rqsE "service_role|sb_secret_|BEGIN [A-Z ]*PRIVATE KEY" "$APP/public"; then
+          # A real key, not the word: supabase-js itself contains the prefix "sb_secret_" (it tells key
+          # types apart). Same pattern as scripts/build-cloudflare.mjs, plus "service_role" as it appears
+          # inside a JWT (base64) and any PEM private key.
+          if grep -rqsE "sb_secret_[A-Za-z0-9_-]{16,}|c2VydmljZV9yb2xl|BEGIN [A-Z ]*PRIVATE KEY" "$APP/public"; then
             echo "::error::something secret-shaped is in the shipped bundle"; exit 1
           fi
           echo "IPA verified."
