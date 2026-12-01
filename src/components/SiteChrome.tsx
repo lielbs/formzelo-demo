@@ -1,10 +1,29 @@
-import { Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Brand';
 import { ButtonLink } from './ui';
 import { appHref } from '../lib/links';
 import { IS_DEMO } from '../lib/modeCopy';
+import { NATIVE_BUILD } from '../lib/native';
+
+/**
+ * Inside the iOS app the few site pages it keeps (privacy) carry no marketing navigation, pricing
+ * or demo links (App Review 3.1.1 / 4.2): just the mark, a way back to the app, and no footer.
+ */
+function AppSiteHeader() {
+  return (
+    <header className="sticky top-0 z-30 border-b border-cloud-200/80 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+        <Logo to="/app" endorsement={false} />
+        <ButtonLink to="/app" variant="ghost" icon={ChevronRight}>חזרה לאפליקציה</ButtonLink>
+      </div>
+    </header>
+  );
+}
+
+export const SiteHeader = NATIVE_BUILD ? AppSiteHeader : WebSiteHeader;
+export const SiteFooter = NATIVE_BUILD ? () => null : WebSiteFooter;
 
 const LINKS = [
   { href: '/#how', label: 'איך זה עובד' },
@@ -16,7 +35,7 @@ const LINKS = [
   { href: '/app/workflows/new', label: 'נסו לבנות' },
 ];
 
-export function SiteHeader() {
+function WebSiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-30 border-b border-cloud-200/80 bg-white/85 backdrop-blur">
@@ -64,7 +83,7 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+function WebSiteFooter() {
   return (
     <footer className="bg-midnight text-white/60">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">

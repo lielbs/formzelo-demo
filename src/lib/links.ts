@@ -11,7 +11,14 @@ export const appHref = (path: string) => `${BASE_PATH}${path.startsWith('/') ? p
 /** Image source of an asset: uploads are data URLs; demo showcase files are site-relative paths. */
 export const assetSrc = (dataUrl: string) => (/^(data:|https:\/\/|http:\/\/127\.0\.0\.1:54321\/)/.test(dataUrl) ? dataUrl : appHref(`/${dataUrl}`));
 
-export const publicBaseUrl = () => `${window.location.origin}${BASE_PATH}`;
+/**
+ * The public address of the app (links, QR codes, invitations). The iOS app sets it at build time:
+ * its own origin is capacitor://localhost, which no guest's phone can open. The web leaves it unset
+ * and keeps using its own address.
+ */
+export const PUBLIC_APP_URL = ((import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) ?? '').replace(/\/$/, '');
+
+export const publicBaseUrl = () => PUBLIC_APP_URL || `${window.location.origin}${BASE_PATH}`;
 export const publicFlowUrl = (slug: string, runId?: string) => `${publicBaseUrl()}/f/${slug}${runId ? `?r=${runId}` : ''}`;
 
 /** Public repository of this demo. Its historical name (formzelo-demo) is kept so the GitHub Pages URL never breaks. */

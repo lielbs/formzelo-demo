@@ -102,6 +102,19 @@ if ('@capacitor/push-notifications' in deps) {
   if (!failures.some((f) => f.startsWith('AppDelegate'))) note('AppDelegate forwards the APNs token to Capacitor');
 }
 
+/* ── Formangle's own plugin (printing): compiled, and registered by the storyboard's controller ── */
+
+{
+  const storyboard = read('ios/App/App/Base.lproj/Main.storyboard');
+  for (const file of ['FormanglePrintPlugin.swift', 'FormangleViewController.swift']) {
+    if (!pbx.includes(`${file} in Sources */,`)) fail(`${file} is not in the Sources build phase, so it would not be compiled`);
+  }
+  if (!/customClass="FormangleViewController" customModuleProvider="target"/.test(storyboard)) fail('Main.storyboard does not use FormangleViewController: the print plugin would never be registered');
+  if (!read('ios/App/App/FormangleViewController.swift').includes('registerPluginInstance(FormanglePrintPlugin())')) fail('FormangleViewController does not register FormanglePrintPlugin');
+  if (!read('src/native/bridge.ts').includes("registerPlugin<FormanglePrintPlugin>('FormanglePrint')") || !read('ios/App/App/FormanglePrintPlugin.swift').includes('jsName = "FormanglePrint"')) fail('the print plugin name differs between JavaScript and Swift');
+  if (!failures.some((f) => /Formangle|print plugin|storyboard/i.test(f))) note('print plugin: compiled, registered, same name on both sides');
+}
+
 /* ── Info.plist ────────────────────────────────────────────────────────────────────────────── */
 
 const requiredKeys = {

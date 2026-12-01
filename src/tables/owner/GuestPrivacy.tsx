@@ -3,6 +3,7 @@ import { Download, ShieldCheck, UserX } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useToast } from '../../components/Toast';
 import { Button, Card, FieldLabel, Input } from '../../components/ui';
+import { saveText } from '../../lib/files';
 import { rpc } from '../data/client';
 import type { TablesError } from '../domain/errors';
 
@@ -29,12 +30,7 @@ export function GuestPrivacy({ organizationId, bare = false }: { organizationId:
     setBusy('export');
     try {
       const data = await rpc<unknown>('tables_export_guest', { p_organization_id: organizationId, p_guest_id: found.id });
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `guest-data-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await saveText(JSON.stringify(data, null, 2), `guest-data-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
     } catch (err) { toast((err as TablesError).message, 'error'); }
     finally { setBusy(null); }
   }

@@ -5,12 +5,15 @@
  * Off inside dialogs and anything marked data-no-pull; never on desktop or with a mouse.
  */
 import { useEffect, useRef, useState } from 'react';
+import { haptic, isNative } from '../lib/native';
 
 const THRESHOLD = 72;
 const MAX = 120;
 
+/** Installed on the home screen, or the App Store app itself (src/lib/native.ts). */
 export function isInstalledApp(): boolean {
   if (typeof window === 'undefined') return false;
+  if (isNative()) return true;
   const nav = window.navigator as Navigator & { standalone?: boolean };
   return nav.standalone === true || !!window.matchMedia?.('(display-mode: standalone)').matches;
 }
@@ -41,6 +44,7 @@ export function PullToRefresh({ enabled, onRefresh, barHeight = 52 }: { enabled:
       if (startY === null) return;
       startY = null;
       if (current >= THRESHOLD) {
+        haptic('medium');
         setBusy(true);
         setPull(THRESHOLD * 0.75);
         const minimum = new Promise((r) => setTimeout(r, 650));

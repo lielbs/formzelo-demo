@@ -7,6 +7,7 @@ import { Badge, Button, Card, FieldLabel, Input, Modal, PageHeader, Spinner } fr
 import { ThemeChoice } from '../../tables/theme';
 import { useActiveOrg, useRepo, useRepoQuery } from '../../data/store';
 import { formatDate, formatNumber } from '../../lib/format';
+import { saveText } from '../../lib/files';
 import { PaymentConnectors } from './PaymentConnectors';
 import { runtimeConfiguration } from '../../production/runtime';
 import { TeamCard } from './TeamCard';
@@ -54,13 +55,7 @@ export function Settings() {
 
   const exportJson = async () => {
     const data = await repo.exportWorkspace(org.id);
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `formangle-${org.slug}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await saveText(JSON.stringify(data, null, 2), `formangle-${org.slug}-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
     toast('קובץ הגיבוי נוצר');
   };
 

@@ -5,6 +5,7 @@ import { confirmAction } from '../../components/Confirm';
 import { clearLoadCache } from '../../lib/loadCache';
 import { copyText, useToast } from '../../components/Toast';
 import { Badge, Button, ButtonLink, Card, ErrorState, FieldLabel, Input, Select, Spinner, cx } from '../../components/ui';
+import { printDocument, saveText } from '../../lib/files';
 import { publicBaseUrl } from '../../lib/links';
 import { qrSvg, whatsappShareUrl } from '../../lib/share';
 import { assignStaff, decidePending, deleteVenue, getShift, getVenue, listStaff, setException, setVenueStatus } from '../data/client';
@@ -224,21 +225,20 @@ function PendingRow({ r, onDone }: { r: ShiftReservation; onDone: () => unknown 
 
 /** Opens a printable page with one large QR code per link (A4: three per page; each cuts to A6). */
 function printKit(venueName: string, codes: { title: string; url: string }[]) {
-  const w = window.open('', '_blank', 'noopener=no,width=820,height=1000');
-  if (!w) return;
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   const cards = codes.map((c) => `<section><h2>${esc(c.title)}</h2>${qrSvg(c.url, { size: 520 })}<p dir="ltr">${esc(c.url.replace(/^https?:\/\//, ''))}</p></section>`).join('');
-  w.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(venueName)} · קודים להדפסה</title><style>
+  // A new window on the web; the system print sheet in the iOS app (src/lib/files.ts).
+  void printDocument(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(venueName)} · קודים להדפסה</title><style>
     @page { size: A4; margin: 12mm; } body { font-family: system-ui, sans-serif; margin: 0; color: #0F1B2D; }
     header { text-align: center; margin: 4mm 0 6mm; } header h1 { font-size: 26pt; margin: 0; }
     main { display: grid; gap: 8mm; } section { break-inside: avoid; border: 1px dashed #c7cdd6; border-radius: 6mm; padding: 6mm; text-align: center; }
     section h2 { font-size: 22pt; margin: 0 0 3mm; } section svg { width: 62mm; height: 62mm; } section p { font-size: 10pt; color: #5b6678; margin: 2mm 0 0; }
     button { margin: 6mm auto; display: block; font-size: 14pt; padding: 3mm 8mm; } @media print { button { display: none; } }
-  </style></head><body><header><h1>${esc(venueName)}</h1></header><main>${cards}</main></body></html>`);
-  w.document.close();
-  w.focus();
-  setTimeout(() => w.print(), 300);
+  </style></head><body><header><h1>${esc(venueName)}</h1></header><main>${cards}</main></body></html>`, `${venueName} · קודים להדפסה`);
 }
+
+/** The QR code as an SVG file: a download on the web, the share sheet in the app. */
+const saveQr = (url: string, name: string) => void saveText(qrSvg(url, { size: 1024 }), name, 'image/svg+xml');
 
 function Figure({ value, unit, note }: { value: number; unit: string; note?: string }) {
   return (
@@ -290,9 +290,9 @@ function Share({ venue, onChanged }: { venue: VenueDetail; onChanged: () => unkn
             <Input readOnly dir="ltr" value={waitlistUrl} aria-label="קישור רשימת ההמתנה" onFocus={(e) => e.currentTarget.select()} className="mt-2" />
             <div className="mt-2 flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" icon={Copy} onClick={async () => toast((await copyText(waitlistUrl)) ? 'הקישור הועתק' : 'לא ניתן להעתיק', 'success')} className="h-10">העתקה</Button>
-              <a download={`qr-waitlist-${venue.slug}.svg`} href={`data:image/svg+xml;utf8,${encodeURIComponent(qrSvg(waitlistUrl, { size: 1024 }))}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-cloud-300 bg-white px-3 text-sm font-medium text-ink hover:bg-cloud">
+              <button type="button" onClick={() => saveQr(waitlistUrl, `qr-waitlist-${venue.slug}.svg`)} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-cloud-300 bg-white px-3 text-sm font-medium text-ink hover:bg-cloud">
                 <Download className="h-4 w-4" aria-hidden /> קוד QR להדפסה
-              </a>
+              </button>
             </div>
           </div>
         )}
@@ -312,9 +312,9 @@ function Share({ venue, onChanged }: { venue: VenueDetail; onChanged: () => unkn
           ...(waitlistPublic ? [{ title: 'רשימת המתנה', url: waitlistUrl }] : []),
           { title: 'התפריט', url: `${url}/menu` },
         ])} className="h-10">ערכת הדפסה</Button>
-        <a download={`qr-${venue.slug}.svg`} href={`data:image/svg+xml;utf8,${encodeURIComponent(qrSvg(url, { size: 1024 }))}`} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-orange-800 hover:underline">
+        <button type="button" onClick={() => saveQr(url, `qr-${venue.slug}.svg`)} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-orange-800 hover:underline">
           <Download className="h-4 w-4" aria-hidden /> הורדת הקוד כקובץ
-        </a>
+        </button>
       </Card>
     </div>
   );

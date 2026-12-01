@@ -1,7 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { haptic, isNative } from '../lib/native';
 import { cx } from './ui';
+
+/** The tick as a finger crosses tabs: the Taptic Engine in the iOS app, vibration where the web has it. */
+const tick = () => (isNative() ? haptic('selection') : navigator.vibrate?.(6));
 
 export interface DockItem {
   key: string;
@@ -85,7 +89,7 @@ export function GlassDock({ label, items, active, mode, onChoose, action, hideFr
           if (!p.dragging && Math.abs(e.clientX - p.x) < 8) return;
           if (!p.dragging) { p.dragging = true; box.current?.setPointerCapture(e.pointerId); }
           const m = measure(e.clientX);
-          setDrag((d) => { if (d && d.hot !== m.hot) navigator.vibrate?.(6); return m; });
+          setDrag((d) => { if (d && d.hot !== m.hot) tick(); return m; });
         }}
         onPointerUp={(e) => {
           const p = press.current;
@@ -107,7 +111,8 @@ export function GlassDock({ label, items, active, mode, onChoose, action, hideFr
               {!!it.badge && <span className="fz-dock-badge" aria-label={it.badgeLabel ?? String(it.badge)}>{it.badge}</span>}
             </>
           );
-          const common = { 'data-dock-item': '', 'data-hot': drag?.hot === i ? '' : undefined, className: 'fz-dock-item' };
+          // A tap on a tab is felt in the iOS app (nothing on the web).
+          const common = { 'data-dock-item': '', 'data-hot': drag?.hot === i ? '' : undefined, className: 'fz-dock-item', onClickCapture: () => haptic('selection') };
           if (mode === 'radio') {
             return (
               <button key={it.key} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} onClick={() => choose(i)} {...common}>{inner}</button>

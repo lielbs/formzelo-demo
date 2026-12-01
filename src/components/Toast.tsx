@@ -1,5 +1,6 @@
 import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { haptic } from '../lib/native';
 import { cx } from './ui';
 
 type ToastTone = 'success' | 'error' | 'info';
@@ -20,6 +21,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const push = useCallback((message: string, tone: ToastTone = 'success', action?: ToastAction) => {
     const id = Date.now() + Math.random();
+    // In the iOS app the outcome is also felt: success or error from the Taptic Engine.
+    if (tone !== 'info') haptic(tone);
     setItems((xs) => [...xs, { id, message, tone, action }]);
     // Toasts with an action (e.g. undo) stay longer so there is time to use it.
     setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), action ? 7000 : 3600);

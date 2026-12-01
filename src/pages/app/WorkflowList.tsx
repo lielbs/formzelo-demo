@@ -10,7 +10,7 @@ import { intakeState } from '../../engine/intake';
 import { TEMPLATES, type TemplateKey } from '../../engine/templates';
 import { templateById } from '../../engine/library';
 import { formatNumber, formatRelative } from '../../lib/format';
-import { appHref, publicFlowUrl } from '../../lib/links';
+import { publicFlowUrl } from '../../lib/links';
 
 const STATUS: Record<Workflow['status'], { label: string; tone: 'teal' | 'neutral' | 'amber' }> = {
   published: { label: 'פורסם', tone: 'teal' },
@@ -69,7 +69,7 @@ export function WorkflowList() {
         { key: 'delete', label: 'מחיקה', icon: Trash2, destructive: true },
       ],
     });
-    if (key === 'open') window.open(appHref(`/f/${w.slug}`), '_blank', 'noopener');
+    if (key === 'open') window.open(publicFlowUrl(w.slug), '_blank', 'noopener');
     if (key === 'duplicate') await act(w.id + 'dup', () => repo.duplicateWorkflow(org.id, w.id), 'נוצר עותק כטיוטה');
     if (key === 'restore') await act(w.id, () => repo.setArchived(org.id, w.id, false), 'התהליך שוחזר מהארכיון');
     if (key === 'archive' && await confirmAction({ title: 'להעביר לארכיון?', message: 'הקישור הציבורי יפסיק לעבוד. הבקשות הקיימות נשמרות, ואפשר לשחזר מהארכיון בכל רגע.', confirmLabel: 'העברה לארכיון' })) {
