@@ -4,8 +4,10 @@
  * The database first ends the user's memberships (refusing to leave a team without an owner, and
  * closing a business the user runs alone); only then is the sign-in itself removed.
  */
+import { originPermitted, type AllowedOrigins } from './origins.ts';
 export interface AccountDeletionDependencies {
-  allowedOrigin?: string;
+  /** The web origin, or a list (the web and the iOS app: see origins.ts). */
+  allowedOrigin?: AllowedOrigins;
   authenticate(jwt: string): Promise<{ userId: string } | null>;
   /** Throws Error('team_needs_owner') when the user is the only owner of a team with other members. */
   prepare(userId: string): Promise<void>;
@@ -26,7 +28,7 @@ const response = (status: number, body: Record<string, unknown>, origin?: string
 
 export async function handleAccountDeletion(request: Request, deps: AccountDeletionDependencies): Promise<Response> {
   const origin = request.headers.get('origin') ?? undefined;
-  if (deps.allowedOrigin && origin !== deps.allowedOrigin) return response(403, { error: 'origin_not_permitted' });
+  if (!originPermitted(deps.allowedOrigin, origin)) return response(403, { error: 'origin_not_permitted' });
   if (request.method === 'OPTIONS') return new Response(null, {
     status: 204,
     headers: {

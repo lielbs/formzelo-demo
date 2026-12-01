@@ -4,8 +4,10 @@
  * confirmed account, for the invitation's own address, while the invitation is pending.
  * Membership is granted later by accept_owner_invitation, as the signed-in user.
  */
+import { originPermitted, type AllowedOrigins } from './origins.ts';
 export interface AccountOnboardingDependencies {
-  allowedOrigin?: string;
+  /** The web origin, or a list (the web and the iOS app: see origins.ts). */
+  allowedOrigin?: AllowedOrigins;
   /** The pending invitation's address, or null when the token is not valid for this organization. */
   target(input: { token: string; organizationId: string }): Promise<{ email: string; accountExists: boolean } | null>;
   /** `acceptedPrivacyVersion` is recorded on the account (who accepted which notice, and when). */
@@ -29,7 +31,7 @@ const response = (status: number, body: Record<string, unknown>, origin?: string
 
 export async function handleAccountOnboarding(request: Request, deps: AccountOnboardingDependencies): Promise<Response> {
   const origin = request.headers.get('origin') ?? undefined;
-  if (deps.allowedOrigin && origin !== deps.allowedOrigin) return response(403, { error: 'origin_not_permitted' });
+  if (!originPermitted(deps.allowedOrigin, origin)) return response(403, { error: 'origin_not_permitted' });
   if (request.method === 'OPTIONS') return new Response(null, {
     status: 204,
     headers: {
