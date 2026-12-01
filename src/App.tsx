@@ -5,6 +5,7 @@ import { ProductionRouteBoundary } from './auth/ProductionRouteBoundary';
 import { PageLoader } from './components/ui';
 import { applyRouteMeta, pageTitle } from './lib/meta';
 import { NATIVE_BUILD } from './lib/native';
+import { NativePush } from './components/NativePush';
 import { NotFound } from './pages/NotFound';
 import { TablesRoot } from './tables/theme';
 
@@ -108,6 +109,7 @@ export function App() {
   return (
     <>
       <ScrollToTop />
+      <NativePush />
       <Preload />
       <Suspense fallback={<PageLoader />}>
         <Routes>

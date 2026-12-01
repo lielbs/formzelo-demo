@@ -3,10 +3,11 @@
  * so none of this reaches the web bundle's first load.
  */
 import { App } from '@capacitor/app';
-import { registerPlugin } from '@capacitor/core';
+import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Preferences } from '@capacitor/preferences';
+import { PushNotifications } from '@capacitor/push-notifications';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { safeFileName, type HapticKind } from '../lib/native';
@@ -88,6 +89,52 @@ export async function printHtml(html: string, jobName: string): Promise<boolean>
 /** Light text on the dark top bar, dark text on the light one; null hands it back to iOS. */
 export async function statusBar(dark: boolean | null): Promise<void> {
   await StatusBar.setStyle({ style: dark === null ? Style.Default : dark ? Style.Dark : Style.Light });
+}
+
+/* ── push notifications (APNs; the server side is supabase/functions/push-notifications) ─────── */
+
+export type PushPermission = 'granted' | 'denied' | 'prompt';
+
+const permissionOf = (receive: string): PushPermission =>
+  receive === 'granted' ? 'granted' : receive === 'denied' ? 'denied' : 'prompt';
+
+export async function pushPermission(): Promise<PushPermission> {
+  return permissionOf((await PushNotifications.checkPermissions()).receive);
+}
+
+/** Shows iOS's own question (once per install; after that iOS answers by itself). */
+export async function pushRequestPermission(): Promise<PushPermission> {
+  return permissionOf((await PushNotifications.requestPermissions()).receive);
+}
+
+/** Registers with APNs and resolves with this iPhone's device token (hex). */
+export async function pushToken(): Promise<string> {
+  const handles: PluginListenerHandle[] = [];
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('push registration timed out')), 20_000);
+      void Promise.all([
+        PushNotifications.addListener('registration', (t) => { window.clearTimeout(timer); resolve(t.value); }),
+        PushNotifications.addListener('registrationError', (e) => { window.clearTimeout(timer); reject(new Error(e.error)); }),
+      ]).then((h) => { handles.push(...h); return PushNotifications.register(); }).catch(reject);
+    });
+  } finally {
+    for (const h of handles) void h.remove();
+  }
+}
+
+/** Where a tapped notification asks to go (the payload's path). */
+export function onPushTap(open: (path: string) => void): void {
+  void PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+    const path = (action.notification.data as { path?: unknown } | undefined)?.path;
+    if (typeof path === 'string') open(path);
+  });
+}
+
+/** The app's own page in iOS Settings (where notifications are turned back on). */
+export function openAppSettings(): void {
+  // Not an address of the app, so Capacitor hands it to iOS, which opens Settings → Formangle.
+  window.location.href = 'app-settings:';
 }
 
 /* ── launch ───────────────────────────────────────────────────────────────────────────────── */

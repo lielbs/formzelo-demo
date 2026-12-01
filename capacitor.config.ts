@@ -32,6 +32,8 @@ const config: CapacitorConfig = {
     // the bottom sheets and the iOS "next" bar already measure against in Safari. The default
     // (`native`) shrinks the frame as well and the sheets would move twice as far.
     Keyboard: { resize: 'none' },
+    // A notification that arrives while the app is open still shows as a banner, with its sound.
+    PushNotifications: { presentationOptions: ['banner', 'list', 'sound'] },
   },
 };
 

@@ -103,6 +103,20 @@ export function HostShift() {
   // The ?add=1 request is used once; a reload should not open the chooser again.
   useEffect(() => { if (params.get('add')) setParams((p) => { p.delete('add'); return p; }, { replace: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.title = shift ? `משמרת · ${shift.venue.name}` : 'משמרת'; }, [shift]);
+  // A tapped notification (src/lib/push.ts): ?view=waitlist opens the waitlist, ?r=<id> the booking.
+  // Each is used once and then dropped, so a second tap while this screen is open still lands.
+  const wantView = params.get('view');
+  const wantReservation = params.get('r');
+  useEffect(() => {
+    if (wantView !== 'list' && wantView !== 'floor' && wantView !== 'waitlist') return;
+    setView(wantView);
+    setParams((p) => { p.delete('view'); return p; }, { replace: true });
+  }, [wantView, setParams]);
+  useEffect(() => {
+    if (!wantReservation || !shift) return;
+    if (shift.reservations.some((r) => r.id === wantReservation)) { setView('list'); setSelection({ kind: 'reservation', id: wantReservation }); }
+    setParams((p) => { p.delete('r'); return p; }, { replace: true });
+  }, [wantReservation, shift, setParams]);
 
   const setDate = (d: string) => { setSelection(null); setAssigning(null); setParams((p) => { p.set('date', d); return p; }); };
   const done = useCallback((message: string) => { setAnnounce(message); void refetch(); }, [refetch]);

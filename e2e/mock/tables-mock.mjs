@@ -151,6 +151,8 @@ const guestReservation = (now) => ({ reference: 'IN-4301', status: 'confirmed', 
 let lock = 7;
 const answer = (fn, b, now) => ({
   my_access: () => [{ organization_id: ORG_ID, access: 'all' }],
+  // iOS app notifications (src/lib/push.ts): an owner with everything on.
+  push_settings: () => ({ devices: 0, preferences: { booking_new: true, booking_changed: true, waitlist: true, requests: true }, tables: true, requests: true }),
   tables_list_venues: () => ({ enabled: true, canCreate: true, venues: [{ id: VENUE_ID, slug: SLUG, name: 'Indigo 8', status: 'published', timezone: 'Asia/Jerusalem', role: 'owner', published: true, versionNumber: 4 }] }),
   tables_get_venue: () => ({ id: VENUE_ID, organizationId: ORG_ID, slug: SLUG, name: 'Indigo 8', status: 'published', timezone: 'Asia/Jerusalem', role: 'owner', lockVersion: lock, draft: { ...DRAFT, publicPages: PAGES }, problems: [],
     published: { versionId: uid(60), versionNumber: 4, publishedAt: at('12:00'), snapshot: DRAFT }, hasUnpublishedChanges: false, updatedAt: at('12:00') }),

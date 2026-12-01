@@ -4,13 +4,14 @@
 //   - marketing, pricing, demo and operator addresses land on the app's home;
 //   - the privacy notice is reachable before and after sign-in;
 //   - no page of the app mentions pricing.
+//   - a notification's link opens the booking or the waitlist, and settings carry the notifications card.
 // Headless and local only; nothing is created anywhere.
 //   1. Start the app build against the mock (Claude preview "ios-native-mock", or):
 //        VITE_NATIVE=1 VITE_PUBLIC_APP_URL=https://formangle.rockstackds.com/live npm run dev:mock 5201
 //   2. APP=http://localhost:5201 node e2e/mock/native-app.mjs   → test-evidence/ios/<date>/*.png
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-import { APP, SLUG, VENUE_ID, wire } from './tables-mock.mjs';
+import { APP, DATE, LIVE, SLUG, VENUE_ID, uid, wire } from './tables-mock.mjs';
 
 const PUBLIC = 'https://formangle.rockstackds.com/live';
 const OUT = `test-evidence/ios/${new Date().toISOString().slice(0, 10)}/`;
@@ -50,9 +51,19 @@ for (const scheme of ['light', 'dark']) {
   check(await page.getByRole('button', { name: 'הורדת הקוד כקובץ' }).isVisible(), 'the QR file is a button (works in the app), not a download link');
   await page.screenshot({ path: `${OUT}venue-${scheme}.png`, fullPage: true });
 
+  // A tapped notification lands on the booking, or on the waitlist (src/lib/push.ts → HostShift).
+  await open(`${LIVE}?date=${DATE}&r=${uid(500)}`);
+  check(await page.getByRole('complementary', { name: 'פרטים' }).getByText('אלון ברק').first().isVisible(), 'a booking notification opens that booking');
+  check(!new URL(page.url()).searchParams.has('r'), 'and is used once');
+  await open(`${LIVE}?date=${DATE}&view=waitlist`);
+  // (on a phone the view switcher sits in the dock; the waitlist's own guests show only in its view)
+  check(await page.getByText('ענבל ורון').first().isVisible(), 'a waitlist notification opens the waitlist');
+
   await open('/app/settings');
   check(await page.getByRole('link', { name: 'פרטיות ותנאי שימוש' }).isVisible(), 'the privacy notice is linked from the account card');
   check(await page.getByRole('button', { name: 'מחיקת החשבון' }).isVisible(), 'account deletion is in the app (5.1.1(v))');
+  check(await page.getByRole('heading', { name: 'התראות' }).isVisible(), 'the notifications card is in settings');
+  check((await page.getByRole('list', { name: 'סוגי התראות' }).getByRole('switch').count()) === 4, 'one switch per kind the owner receives');
   await page.screenshot({ path: `${OUT}settings-${scheme}.png`, fullPage: true });
 
   await open('/privacy');

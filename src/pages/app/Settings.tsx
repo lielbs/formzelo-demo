@@ -12,6 +12,7 @@ import { PaymentConnectors } from './PaymentConnectors';
 import { runtimeConfiguration } from '../../production/runtime';
 import { TeamCard } from './TeamCard';
 import { AccountCard } from './AccountCard';
+import { NotificationsCard } from './NotificationsCard';
 import { useAccess } from '../../production/access';
 
 interface FormValues {
@@ -67,7 +68,7 @@ export function Settings() {
   if (access === 'tables') return (
     <>
       <PageHeader title="החשבון שלי" description={`גישה לשולחנות של ${org.name}`} />
-      <div className="grid max-w-lg gap-6"><Card className="p-5"><ThemeChoice /></Card><AccountCard /></div>
+      <div className="grid max-w-lg gap-6"><Card className="p-5"><ThemeChoice /></Card><NotificationsCard /><AccountCard /></div>
     </>
   );
 
@@ -197,6 +198,7 @@ export function Settings() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {runtimeConfiguration.mode === 'demo' && <PaymentConnectors />}
         <Card className="p-5"><ThemeChoice /></Card>
+        {runtimeConfiguration.mode === 'production' && <NotificationsCard />}
         {runtimeConfiguration.mode === 'production' && <AccountCard />}
       </div>
 

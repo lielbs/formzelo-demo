@@ -100,6 +100,15 @@ if ('@capacitor/push-notifications' in deps) {
     if (!delegate.includes(method) || !delegate.includes(post)) fail(`AppDelegate.swift does not forward ${method}: the APNs token would be silently lost`);
   }
   if (!failures.some((f) => f.startsWith('AppDelegate'))) note('AppDelegate forwards the APNs token to Capacitor');
+  // Account holders' notifications (stage 4): the plugin is linked, the app shows alerts while open,
+  // and the sender targets this bundle id.
+  const spm = read('ios/App/CapApp-SPM/Package.swift');
+  if (!spm.includes('CapacitorPushNotifications')) fail('CapApp-SPM does not link CapacitorPushNotifications (run npm run ios:sync)');
+  if (!/PushNotifications:\s*\{\s*presentationOptions:\s*\[[^\]]*'banner'/.test(capConfig)) fail('capacitor.config.ts must show notifications as a banner while the app is open');
+  const sender = existsSync(root('supabase/functions/_shared/apns.ts')) ? read('supabase/functions/_shared/apns.ts') : '';
+  const appId = capConfig.match(/appId:\s*'([^']+)'/)?.[1];
+  if (!sender.includes(`'APNS_TOPIC') ?? '${appId}'`)) fail(`the push sender's default topic is not the app's bundle id (${appId})`);
+  if (!failures.some((f) => /CapApp-SPM|banner|push sender/.test(f))) note('push notifications: plugin linked, banners in the foreground, sender topic = bundle id');
 }
 
 /* ── Formangle's own plugin (printing): compiled, and registered by the storyboard's controller ── */
