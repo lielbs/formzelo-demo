@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'marketing', 'supabase/functions/**/deps', 'src/production/database.generated.ts'] },
+  { ignores: ['dist', 'dist-native', 'ios', 'node_modules', 'marketing', 'supabase/functions/**/deps', 'src/production/database.generated.ts'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

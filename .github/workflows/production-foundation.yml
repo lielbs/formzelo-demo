@@ -86,6 +86,9 @@ jobs:
       - name: Build production application
         run: npm run build
 
+      - name: Check the iOS app shell (no macOS needed)
+        run: npm run check:ios
+
       - name: Stop isolated local Supabase
         if: always()
         continue-on-error: true
