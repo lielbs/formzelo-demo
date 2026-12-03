@@ -61,7 +61,7 @@ export function MenuPage() {
       )}
       {data.menus.map((m) => <MenuDocView key={m.id} m={m} lang={lang} img={(id) => publicAssetUrl(owner, id)} asPageTitle={single} note={single ? s.menuNote : undefined} filter={{ q, tags }} />)}
       {/* Booking stays one tap away while reading the menu (UX audit A10.3). */}
-      <div className="sticky bottom-3 z-20 mt-8 pb-[env(safe-area-inset-bottom)]">
+      <div className="sticky bottom-3 z-20 mt-8 pb-[var(--fz-safe-bottom)]">
         <Link to={`/t/${data.venue.slug}${lang === 'en' ? '?lang=en' : ''}`} className={cx(accentButton, 'w-full shadow-lg')}>{s.book}</Link>
       </div>
     </PublicShell>

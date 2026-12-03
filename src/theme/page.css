@@ -1,0 +1,66 @@
+/* =====================================================================================
+ * The live customer page on a phone: one continuous branded page (docs/ios/TESTFLIGHT_UX_REVIEW.md).
+ * Loaded last, after every design's own sheet. Only the full page (.fz-page) changes: studio
+ * previews, thumbnails and the template gallery keep their framed look.
+ *
+ *   - the first thing on the page (the announcement strip, else the opening) reaches under the
+ *     status bar and pays it itself, in its own colour (src/lib/pageEdges.ts colours the bar to match);
+ *   - no frame inside a frame: the opening runs edge to edge, and the step card lets the page's own
+ *     background through (the fields keep their own surface, so they stay readable);
+ *   - the bottom bar is the page's colour behind glass, not a white slab;
+ *   - designs whose frame is their identity (playful flow, bold cards) keep it, slimmer.
+ * ===================================================================================== */
+
+/* Status bar: whatever comes first pays it. */
+.fz-page main > .fz > .fz-ribbon:first-child {
+  padding-top: calc(9px + var(--fz-safe-top));
+}
+.fz-page main > .fz > .fz-layout:first-child {
+  padding-top: calc(12px + var(--fz-safe-top));
+}
+/* Home indicator: the footer's last line clears it. */
+.fz-page > .fz-footer {
+  padding-bottom: calc(28px + var(--fz-safe-bottom));
+}
+
+@container fz (max-width: 600px) {
+  .fz-page .fz-layout {
+    padding-inline: 0;
+    padding-top: 0;
+    gap: 14px;
+  }
+  /* The opening as the page's own header, edge to edge. */
+  .fz-page .fz-hero {
+    border-radius: 0;
+  }
+  .fz-page main > .fz > .fz-layout:first-child > .fz-hero-area:first-child .fz-hero {
+    padding-top: calc(var(--fz-pad) * 0.8 + var(--fz-safe-top));
+  }
+  .fz-page main > .fz > .fz-layout:first-child:not(:has(> .fz-hero-area:first-child .fz-hero)) {
+    padding-top: calc(12px + var(--fz-safe-top));
+  }
+  /* The step card dissolves into the page: same content and padding, no second frame. */
+  .fz-page:not([data-flow='playful']):not([data-card='bold']) .fz-main > .fz-card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .fz-page:not([data-flow='playful']):not([data-card='bold']) .fz-main > .fz-card::before,
+  .fz-page:not([data-flow='playful']):not([data-card='bold']) .fz-main > .fz-card::after {
+    display: none;
+  }
+  /* Frames that are the design itself stay, with a slimmer margin. */
+  .fz-page:is([data-flow='playful'], [data-card='bold']) .fz-layout {
+    padding-inline: 10px;
+  }
+  .fz-page:is([data-flow='playful'], [data-card='bold']) .fz-main > .fz-card {
+    margin-inline: 4px;
+  }
+  .fz-page .fz-bar {
+    background: color-mix(in srgb, var(--fz-bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: none;
+  }
+}

@@ -120,7 +120,7 @@ function ConfirmDialog({ dialog }: { dialog: Pending }) {
       <div ref={panel} role="alertdialog" aria-modal="true" aria-labelledby={titleId} className="fz-confirm-panel" dir="rtl">
         <span aria-hidden className="fz-confirm-grip" />
         {dialog.destructive && (
-          <span aria-hidden className="fz-confirm-icon"><AlertTriangle className="h-6 w-6" /></span>
+          <span aria-hidden className="fz-alert-icon"><AlertTriangle className="h-6 w-6" /></span>
         )}
         <h2 id={titleId} className="text-[19px] font-semibold leading-snug text-ink [text-wrap:balance]">{dialog.title}</h2>
         {dialog.message && <div className="mt-2 text-[15px] leading-relaxed text-ink-muted [text-wrap:pretty]">{dialog.message}</div>}

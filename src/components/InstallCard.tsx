@@ -8,6 +8,7 @@ import { PlusSquare, Share, X } from 'lucide-react';
 import { useState } from 'react';
 import { appHref } from '../lib/links';
 import { isInstalledApp } from './PullToRefresh';
+import { NATIVE_BUILD } from '../lib/native';
 
 const KEY = 'fz_install_card_v1';
 
@@ -23,7 +24,7 @@ function seen(): boolean {
 }
 
 export function InstallCard() {
-  const [hidden, setHidden] = useState(() => !isAppleTouch() || isInstalledApp() || seen());
+  const [hidden, setHidden] = useState(() => NATIVE_BUILD || !isAppleTouch() || isInstalledApp() || seen());
   if (hidden) return null;
   const close = () => {
     try { localStorage.setItem(KEY, '1'); } catch { /* private mode: hidden for this visit */ }

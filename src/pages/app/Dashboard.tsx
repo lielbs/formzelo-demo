@@ -145,7 +145,7 @@ export function Dashboard() {
             <button
               type="button"
               aria-label="הסתרת המדריך"
-              className="rounded-lg p-1.5 text-ink-soft hover:bg-cloud hover:text-ink"
+              className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-cloud hover:text-ink"
               onClick={() => {
                 setDismissed(true);
                 try {

@@ -165,7 +165,7 @@ export function ReportsPage() {
             <h1 className="text-2xl font-semibold">דוחות</h1>
             <p className="text-sm text-ink-muted">לפי תאריך המשמרת ושעון המקום. בלי הכנסות — המערכת לא מחוברת לקופה.</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Segmented label="סוג הדוח" value={kind} onChange={(k) => go({ kind: k })} options={KINDS} />
             {canExport && cur.data && <ExportMenu period={period} data={cur.data} />}
           </div>

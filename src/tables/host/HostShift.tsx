@@ -189,10 +189,10 @@ export function HostShift() {
   let order = 0;
 
   return (
-    <div className="fz-page flex min-h-screen flex-col bg-[var(--hs-page)]" dir="rtl">
+    <div className="tb-page flex min-h-screen flex-col bg-[var(--hs-page)]" dir="rtl">
       <a href="#shift-main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">דילוג לרשימת המשמרת</a>
       {/* Installed app: pull the list down to refresh (the floor map keeps its own drag). */}
-      <PullToRefresh enabled={view !== 'floor'} onRefresh={refetch} barHeight={headRef.current?.offsetHeight ?? 112} />
+      <PullToRefresh enabled={view !== 'floor'} onRefresh={refetch} barHeight={headRef.current ? headRef.current.offsetHeight - (parseFloat(getComputedStyle(headRef.current).paddingTop) || 0) : 112} />
       <header ref={headRef} className="fz-topbar sticky top-0 z-30">
         <div className="flex items-center gap-2 px-3 pt-2 sm:gap-3 sm:px-4">
           <Link to={shift.role === 'owner' || shift.role === 'manager' ? `/app/tables/${venueId}` : '/app/tables'} aria-label="יציאה מהמשמרת"

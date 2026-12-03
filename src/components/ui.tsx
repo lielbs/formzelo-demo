@@ -73,7 +73,7 @@ export function ButtonLink({ variant, size, className, icon: Icon, children, ...
 }
 
 export function Card({ className, children, as: As = 'div' }: { className?: string; children: ReactNode; as?: 'div' | 'section' | 'article' }) {
-  return <As className={cx('fz-card rounded-2xl bg-white shadow-card', className)}>{children}</As>;
+  return <As className={cx('fz-ui-card rounded-2xl bg-white shadow-card', className)}>{children}</As>;
 }
 
 type Tone = 'neutral' | 'orange' | 'teal' | 'blue' | 'red' | 'amber' | 'dark';

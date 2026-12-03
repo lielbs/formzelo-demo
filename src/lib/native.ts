@@ -46,6 +46,15 @@ export function nativeAuthStorage() {
   };
 }
 
+/**
+ * The floor map's full screen in the app: allow landscape and turn the phone's screen sideways;
+ * false goes back to portrait. Nothing on the web (no page can unlock orientation on iOS).
+ */
+export function nativeLandscape(on: boolean): void {
+  if (!isNative()) return;
+  void nativeBridge().then((b) => b.setLandscape(on, on)).catch(() => undefined);
+}
+
 /** Starts the app-only behaviour once at launch (external links, refresh on return, keyboard). */
 export function startNative(): void {
   if (!isNative()) return;

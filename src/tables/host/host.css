@@ -97,13 +97,13 @@ html.fz-dark .fz-tables {
   inset-block-end: 0;
   z-index: 51;
   display: flex;
-  max-height: min(88dvh, 760px);
+  max-height: min(88dvh, 760px, calc(100dvh - var(--fz-safe-top) - 12px));
   flex-direction: column;
   border-radius: calc(var(--fz-r-2xl) + 6px) calc(var(--fz-r-2xl) + 6px) 0 0;
   background: var(--hs-surface);
   color: var(--hs-ink);
   box-shadow: 0 -12px 40px rgb(0 0 0 / 0.25);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--fz-safe-bottom);
 }
 .hs-sheet-grip { margin: 8px auto 0; height: 5px; width: 44px; flex: none; border-radius: 999px; background: var(--hs-line-strong); }
 .hs-sheet-foot { border-top: 1px solid var(--hs-line); background: var(--hs-surface); }
@@ -116,7 +116,7 @@ html.fz-dark .fz-tables {
     width: min(560px, calc(100% - 2rem));
     transform: translate(-50%, -50%);
     border-radius: calc(var(--fz-r-2xl) + 6px);
-    max-height: min(84dvh, 760px);
+    max-height: min(84dvh, 760px, calc(100dvh - var(--fz-safe-top) - 12px));
   }
   .hs-sheet-grip { display: none; }
 }
@@ -310,7 +310,32 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 /* Full screen: the map alone above the shift (under the details sheet, z 40/50). */
 .hs-map-full {
   background: var(--hs-page);
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  padding: max(8px, var(--fz-safe-top)) max(8px, var(--fz-safe-right)) max(8px, var(--fz-safe-bottom)) max(8px, var(--fz-safe-left));
+}
+/* A phone held sideways: the room takes the screen, the controls become a slim rail at the start
+ * side (clear of the sensor housing: the padding above pays it) and the legend runs under the map.
+ * The room itself is never mirrored (the map box is dir="ltr"). */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hs-map-full {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 4px;
+    padding-top: max(6px, var(--fz-safe-top));
+    padding-bottom: max(4px, var(--fz-safe-bottom));
+  }
+  .hs-map-full > .hs-map-tools {
+    grid-column: 1; grid-row: 1 / span 2;
+    flex-direction: column; align-items: stretch; justify-content: flex-start;
+    width: 9.5rem; overflow-y: auto;
+  }
+  .hs-map-full > .hs-map-tools > * { width: 100%; max-width: none; }
+  .hs-map-full .hs-map-zoom { margin-inline-start: 0; justify-content: center; }
+  .hs-map-full > .hs-floor-box { grid-column: 2; grid-row: 1; min-height: 0; height: auto; }
+  .hs-map-full > [role="alert"] { grid-column: 2; grid-row: 1; align-self: start; z-index: 1; }
+  .hs-map-full > .hs-map-legend { grid-column: 2; grid-row: 2; }
+  .hs-map-full > .hs-map-legend .hs-muted { display: none; }
 }
 .hs-map-scale {
   position: absolute; inset-block-end: 8px; inset-inline-start: 8px; pointer-events: none;

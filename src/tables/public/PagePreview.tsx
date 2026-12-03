@@ -44,12 +44,12 @@ export function PagePreview() {
   const lang = data?.lang ?? 'he';
   useDocumentLanguage(lang, tx(lang).previewBanner);
   const design = useMemo(() => (data ? lookFor({ pages: data.pages, brandKit: data.brandKit, assetOwner: data.assetOwner, venueType: data.venue.venueType }, data.kind) : null), [data]);
-  if (!data) return <div aria-hidden className="fz-page min-h-screen bg-[#FAF9F7]" />;
+  if (!data) return <div aria-hidden className="tb-page min-h-screen bg-[#FAF9F7]" />;
   const s = tx(lang);
   const page = pageOf(design, data.kind);
   return (
     <div className="relative">
-      <p role="note" className="sticky top-0 z-30 flex items-center justify-center gap-2 bg-midnight px-3 py-2 text-center text-xs font-medium text-white">
+      <p role="note" className="sticky top-0 z-30 flex items-center justify-center gap-2 bg-midnight px-3 pb-2 pt-[calc(var(--fz-safe-top)+0.5rem)] text-center text-xs font-medium text-white">
         <Eye className="h-4 w-4 shrink-0" aria-hidden />{s.previewBanner}
       </p>
       <PublicShell lang={lang} venue={data.venue} design={design}>
