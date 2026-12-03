@@ -1,6 +1,7 @@
-import { ChevronDown, Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronDown, Maximize, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, cx } from '../../components/ui';
+import { nativeLandscape } from '../../lib/native';
 import { moveReservation } from '../data/client';
 import type { TablesError } from '../domain/errors';
 import { seatedProgress, TABLE_STATE_HE } from '../domain/status';
@@ -65,6 +66,9 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
 
   useEffect(() => {
     if (!full) return;
+    // In the iOS app the full map turns the phone's screen sideways (FormangleViewController.swift),
+    // and back to portrait when it closes. The map keeps its centre and zoom through the turn.
+    nativeLandscape(true);
     const root = document.documentElement;
     const prev = root.style.overflow;
     root.style.overflow = 'hidden';
@@ -88,6 +92,7 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
     }
     return () => {
       gone = true;
+      nativeLandscape(false);
       root.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
       wide.removeEventListener('change', onWide);
@@ -117,10 +122,14 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
 
   return (
     <div className="grid gap-2">
-      <div className={full ? 'hs-map-full fixed inset-0 z-[35] flex flex-col gap-2' : 'grid gap-2'}>
-        <div className="flex items-center gap-2">
+      <div className={full ? 'hs-map-full fixed inset-0 z-[35] flex flex-col gap-2' : 'grid gap-2'} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? 'מפת המקום במסך מלא' : undefined}>
+        <div className={cx('hs-map-tools flex items-center gap-2', full && 'flex-wrap')}>
+          {/* Full screen: leaving is always the first, labelled control (top start, clear of the notch). */}
+          {full && (
+            <Button size="sm" variant="secondary" icon={X} onClick={() => setFull(false)} className="hs-map-exit h-11 shrink-0 rounded-full px-3.5">סגירת המפה</Button>
+          )}
           {zones.length > 1 && (
-            <label className="hs-datepill relative flex h-11 min-w-0 items-center rounded-xl focus-within:ring-2 focus-within:ring-orange">
+            <label className={cx('hs-datepill relative flex h-11 min-w-0 items-center rounded-xl focus-within:ring-2 focus-within:ring-orange', full && 'min-w-[8rem] flex-1')}>
               <span className="sr-only">אזור</span>
               <select aria-label="אזור" value={zone} onChange={(e) => setZone(e.target.value)} className="h-11 min-w-0 max-w-[10rem] appearance-none truncate rounded-xl bg-transparent ps-3 pe-8 text-[15px] font-semibold focus:outline-none sm:max-w-none">
                 <option value="all">כל האזורים</option>
@@ -131,13 +140,14 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
           )}
           {/* On wider screens the legend sits beside the controls, where the eye already is. */}
           <div className="hidden min-w-0 md:block"><StateLegend /></div>
-          <div className="ms-auto flex shrink-0 gap-1" role="group" aria-label="גודל המפה">
+          <div className="hs-map-zoom ms-auto flex shrink-0 gap-1" role="group" aria-label="גודל המפה">
             <Button size="sm" variant="secondary" icon={ZoomOut} aria-label="הקטנה" disabled={!zoomed} onClick={() => zoomBy(1 / 1.6)} className={round} />
             <Button size="sm" variant="secondary" icon={ZoomIn} aria-label="הגדלה" disabled={scale >= MAX_SCALE - 0.01} onClick={() => zoomBy(1.6)} className={round} />
             {zoomed && <Button size="sm" variant="secondary" onClick={reset} title="חזרה לכל המפה" className="h-11 rounded-full px-3.5">כל המפה</Button>}
-            <Button size="sm" variant="secondary" icon={full ? Minimize : Maximize} aria-pressed={full} onClick={() => setFull((f) => !f)}
-              aria-label={full ? 'יציאה ממסך מלא' : 'מפה במסך מלא'} title={full ? 'יציאה ממסך מלא' : 'מפה במסך מלא'}
-              className={cx(round, 'lg:hidden', full && 'ring-2 ring-orange/40')} />
+            {!full && (
+              <Button size="sm" variant="secondary" icon={Maximize} onClick={() => setFull(true)}
+                aria-label="מפה במסך מלא" title="מפה במסך מלא, גם לרוחב" className={cx(round, 'lg:hidden')} />
+            )}
           </div>
         </div>
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
@@ -148,7 +158,7 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
             label={assigning ? `בחירת שולחן עבור ${assigning.guestName}` : 'מפת המקום. בחירה בשולחן פותחת את הפרטים שלו'} />
           {zoomed && <span aria-hidden className="hs-map-scale">{Math.round(scale * 100)}%</span>}
         </div>
-        <div className="flex items-center gap-3 px-1">
+        <div className="hs-map-legend flex items-center gap-3 px-1">
           <div className="hs-scroll min-w-0 overflow-x-auto md:hidden"><StateLegend /></div>
           <p className="hs-muted ms-auto hidden shrink-0 text-xs sm:block">
             <span className="hs-hint-touch">צביטה או הקשה כפולה להגדלה</span>

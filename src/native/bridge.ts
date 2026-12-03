@@ -13,6 +13,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { safeFileName, type HapticKind } from '../lib/native';
 import { PUBLIC_APP_URL } from '../lib/links';
 import { refreshAll } from '../lib/refresh';
+import { applySystemTextSize } from '../lib/textSize';
 
 /* ── haptics ──────────────────────────────────────────────────────────────────────────────── */
 
@@ -84,6 +85,18 @@ export async function printHtml(html: string, jobName: string): Promise<boolean>
   return (await FormanglePrint.printHtml({ html, jobName })).completed;
 }
 
+/* ── orientation (ios/App/App/FormangleViewController.swift) ──────────────────────────────── */
+
+interface FormangleOrientationPlugin {
+  /** allow: landscape is allowed; turn: turn sideways now. allow false turns back to portrait. */
+  setLandscape(o: { allow: boolean; turn?: boolean }): Promise<void>;
+}
+const FormangleOrientation = registerPlugin<FormangleOrientationPlugin>('FormangleOrientation');
+
+export function setLandscape(allow: boolean, turn = false): Promise<void> {
+  return FormangleOrientation.setLandscape({ allow, turn });
+}
+
 /* ── status bar ───────────────────────────────────────────────────────────────────────────── */
 
 /** Light text on the dark top bar, dark text on the light one; null hands it back to iOS. */
@@ -145,9 +158,12 @@ export function start(): void {
   if (started) return;
   started = true;
 
+  // The iPhone's text size, now and whenever the app comes back (it may have changed in Settings).
+  applySystemTextSize();
+
   // Back from the background: reload what is on screen, as a pull to refresh would. The shift screen
   // also listens to visibilitychange and reconnects its live channel by itself.
-  void App.addListener('resume', () => { void refreshAll(); });
+  void App.addListener('resume', () => { applySystemTextSize(); void refreshAll(); });
 
   // A link meant for "a new tab" that points into the app itself (/f/…, /t/…, /privacy) would ask
   // iOS to open capacitor://localhost/…, which nothing outside the app can open. Send it to the

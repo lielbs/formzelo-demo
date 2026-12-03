@@ -124,6 +124,22 @@ if ('@capacitor/push-notifications' in deps) {
   if (!failures.some((f) => /Formangle|print plugin|storyboard/i.test(f))) note('print plugin: compiled, registered, same name on both sides');
 }
 
+/* ── Orientation: portrait, except the floor map's full screen (docs/ios/TESTFLIGHT_UX_REVIEW.md) ── */
+
+{
+  const controller = read('ios/App/App/FormangleViewController.swift');
+  const orientations = [...(plist.match(/<key>UISupportedInterfaceOrientations<\/key>\s*<array>([\s\S]*?)<\/array>/)?.[1] ?? '').matchAll(/<string>(\w+)<\/string>/g)].map((m) => m[1]);
+  // iOS only rotates to what Info.plist lists; the controller narrows it back to portrait elsewhere.
+  for (const o of ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']) {
+    if (!orientations.includes(o)) fail(`Info.plist does not list ${o}: the floor map could not turn sideways`);
+  }
+  if (orientations.includes('UIInterfaceOrientationPortraitUpsideDown')) fail('Info.plist lists upside-down portrait, which iPhones with Face ID do not support');
+  if (!/allowsLandscape \? \[\.portrait, \.landscapeLeft, \.landscapeRight\] : \.portrait/.test(controller)) fail('FormangleViewController does not keep the app in portrait outside the full-screen map');
+  if (!controller.includes('registerPluginInstance(FormangleOrientationPlugin())')) fail('FormangleViewController does not register FormangleOrientationPlugin');
+  if (!read('src/native/bridge.ts').includes("registerPlugin<FormangleOrientationPlugin>('FormangleOrientation')") || !controller.includes('jsName = "FormangleOrientation"')) fail('the orientation plugin name differs between JavaScript and Swift');
+  if (!failures.some((f) => /orientation|sideways|portrait/i.test(f))) note('orientation: portrait app, landscape only for the full-screen floor map');
+}
+
 /* ── Info.plist ────────────────────────────────────────────────────────────────────────────── */
 
 const requiredKeys = {
