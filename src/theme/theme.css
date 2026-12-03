@@ -631,22 +631,22 @@
   gap: 4px;
   margin-top: 12px;
 }
-.fz-seg {
+.fz-progress-seg {
   flex: 1;
   height: 4px;
   border-radius: 2px;
   background: var(--fz-line);
   transition: background var(--fz-dur);
 }
-.fz-seg[data-state='done'],
-.fz-seg[data-state='current'] {
+.fz-progress-seg[data-state='done'],
+.fz-progress-seg[data-state='current'] {
   background: var(--fz-primary);
 }
-.fz-seg[data-state='current'] {
+.fz-progress-seg[data-state='current'] {
   background: var(--fz-accent);
 }
-.fz[data-preset='automotive_precision'] .fz-seg[data-state='current'],
-.fz[data-preset='creative_studio'] .fz-seg[data-state='current'] {
+.fz[data-preset='automotive_precision'] .fz-progress-seg[data-state='current'],
+.fz[data-preset='creative_studio'] .fz-progress-seg[data-state='current'] {
   background: var(--fz-accent);
 }
 .fz-dots {
@@ -1729,7 +1729,7 @@ select.fz-control {
   bottom: var(--fz-kb-inset, 0px);
   z-index: 20;
   margin-top: 4px;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 14px calc(10px + var(--fz-safe-bottom));
   background: color-mix(in srgb, var(--fz-surface) 94%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);

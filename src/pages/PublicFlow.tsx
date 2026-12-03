@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarX2, Eye, Link2Off, Lock } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/Brand';
 import { ButtonLink, Spinner } from '../components/ui';
@@ -18,14 +18,18 @@ import { buildTheme } from '../theme/presets';
 import { ThemeScope } from '../theme/ThemeScope';
 import { runtimeConfiguration } from '../production/runtime';
 import { trackPath } from '../data/track';
+import { usePageEdges } from '../lib/pageEdges';
 
 const EDITABLE: WorkflowRun['status'][] = ['awaiting_customer', 'changes_requested'];
 const NEUTRAL = buildTheme('modern_minimal');
 
 /** Page frame: the customer's business identity first, a quiet Formangle credit last. */
 export function Shell({ children, theme = NEUTRAL, orgName }: { children: ReactNode; theme?: WorkflowTheme; orgName?: string }) {
+  // The business's page owns the screen edges too: no strip in the app's colours above or below it.
+  const root = useRef<HTMLDivElement>(null);
+  usePageEdges(root, theme);
   return (
-    <ThemeScope theme={theme} className="fz-page flex flex-col">
+    <ThemeScope theme={theme} className="fz-page flex flex-col" rootRef={root}>
       <main id="main" className="flex-1">
         {children}
       </main>
@@ -43,7 +47,7 @@ export function Shell({ children, theme = NEUTRAL, orgName }: { children: ReactN
 
 export function Notice({ icon: Icon, title, children }: { icon: typeof Lock; title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-lg px-3 py-10 sm:py-16">
+    <div className="mx-auto max-w-lg px-3 pb-10 pt-[calc(var(--fz-safe-top)+2.5rem)] sm:pb-16 sm:pt-[calc(var(--fz-safe-top)+4rem)]">
       <div className="fz-card fz-pad text-center">
         <span className="fz-confirm-icon" aria-hidden>
           <Icon className="h-7 w-7" />

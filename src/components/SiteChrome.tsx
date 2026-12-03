@@ -13,7 +13,7 @@ import { NATIVE_BUILD } from '../lib/native';
  */
 function AppSiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-cloud-200/80 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-cloud-200/80 bg-white/85 pt-[var(--fz-safe-top)] backdrop-blur">
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
         <Logo to="/app" endorsement={false} />
         <ButtonLink to="/app" variant="ghost" icon={ChevronRight}>חזרה לאפליקציה</ButtonLink>
@@ -38,7 +38,7 @@ const LINKS = [
 function WebSiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-30 border-b border-cloud-200/80 bg-white/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-cloud-200/80 bg-white/85 pt-[var(--fz-safe-top)] backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <nav aria-label="ניווט אתר" className="hidden items-center gap-7 lg:flex">

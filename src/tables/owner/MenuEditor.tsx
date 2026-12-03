@@ -128,7 +128,7 @@ export function MenuEditor({ menu, orgId, soldOut, onSoldOut, onSaved }: {
         </Card>
 
         {/* Opening and gallery: set once, so they fold away once the menu has dishes. */}
-        <details className="fz-card rounded-2xl border border-cloud-200 bg-white" open={doc.sections.length === 0}>
+        <details className="fz-ui-card rounded-2xl border border-cloud-200 bg-white" open={doc.sections.length === 0}>
           <summary className="flex min-h-[52px] cursor-pointer items-center gap-2 px-4 font-semibold">
             <ImageIcon className="h-5 w-5 text-orange-700" aria-hidden />פתיחת התפריט וגלריה
             <span className="ms-auto text-sm font-normal text-ink-muted">{doc.hero?.imageAssetId ? 'עם תמונה' : 'בלי תמונה'} · {doc.gallery?.length ?? 0} בגלריה</span>
@@ -250,9 +250,11 @@ export function MenuEditor({ menu, orgId, soldOut, onSoldOut, onSaved }: {
       </aside>
       {previewOpen && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[#FAF9F7] lg:hidden" role="dialog" aria-modal="true" aria-label="תצוגה מקדימה של התפריט">
-          <div className="fz-topbar flex items-center justify-between px-4 py-2.5">
-            <span className="font-semibold">תצוגה מקדימה</span>
-            <Button variant="ghost" icon={X} aria-label="סגירה" onClick={() => setPreviewOpen(false)} className="h-11 w-11 rounded-full px-0" />
+          <div className="fz-topbar">
+            <div className="flex items-center justify-between px-4 py-2.5">
+              <span className="font-semibold">תצוגה מקדימה</span>
+              <Button variant="ghost" icon={X} aria-label="סגירה" onClick={() => setPreviewOpen(false)} className="h-11 w-11 rounded-full px-0" />
+            </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">{preview}</div>
         </div>
@@ -363,7 +365,7 @@ function PasteMenu({ onClose, onAdd }: { onClose: () => void; onAdd: (sections: 
 /** The draft exactly as the guest menu page renders it (same component), updated as you type. */
 function MenuPreview({ title, doc, id, img, soldOut }: { title: string; doc: MenuDoc; id: string; img: (id?: string) => string; soldOut: string[] }) {
   return (
-    <div className="fz-guest fz-page min-h-full bg-[#FAF9F7] text-ink" dir="rtl" lang="he">
+    <div className="fz-guest tb-page min-h-full bg-[#FAF9F7] text-ink" dir="rtl" lang="he">
       <div className="pp-hero pp-hero-band relative isolate overflow-hidden px-4 pb-14 pt-6">
         <p className="pp-venue-name text-2xl leading-tight">{title || 'תפריט'}</p>
         <p className="mt-1 text-xs text-white/75">תצוגה מקדימה · טיוטה</p>

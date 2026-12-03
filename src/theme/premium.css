@@ -280,7 +280,7 @@
   transition: width 0.7s var(--fz-ease-out);
 }
 .fz-dot,
-.fz-seg {
+.fz-progress-seg {
   transition:
     background-color 0.4s var(--fz-ease-out),
     width 0.5s var(--fz-ease-out),
@@ -350,7 +350,7 @@
     0 0 26px -6px color-mix(in srgb, var(--fz-primary) 85%, transparent);
 }
 .fz[data-preset='nightlife_neon'] .fz-track > span,
-.fz[data-preset='nightlife_neon'] .fz-seg[data-state='current'] {
+.fz[data-preset='nightlife_neon'] .fz-progress-seg[data-state='current'] {
   box-shadow: 0 0 14px color-mix(in srgb, var(--fz-accent) 80%, transparent);
 }
 /* Polished light on premium actions. */

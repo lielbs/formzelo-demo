@@ -324,7 +324,7 @@ function Studio({ venue, reload }: { venue: VenueDetail; reload: () => Promise<v
             }} />
         </div>
 
-      <div className="sticky bottom-[calc(var(--fz-tabbar,0px)+0.75rem)] z-20 mt-5 rounded-2xl border border-cloud-200 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lift backdrop-blur">
+      <div className="sticky bottom-[calc(var(--fz-tabbar,0px)+0.75rem)] z-20 mt-5 rounded-2xl border border-cloud-200 bg-white/95 p-3 pb-[max(0.75rem,var(--fz-safe-bottom))] shadow-lift backdrop-blur">
         <div className="flex flex-wrap items-center gap-2">
           <SaveStatus state={problems.length && dirty ? 'error' : autosave.state} at={autosave.savedAt} conflictText="מישהו אחר בצוות שינה את הגדרות המקום — רעננו את הדף" />
           <Button icon={Rocket} loading={busy === 'publish'} disabled={busy != null || (!dirty && !unpublished)} className="h-11" onClick={() => void publish()}>פרסום</Button>

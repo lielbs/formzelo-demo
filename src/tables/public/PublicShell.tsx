@@ -5,9 +5,10 @@
  * repaired (domain/publicPages) for light and dark display; language and direction are applied here.
  */
 import { BookOpen, Clock, Globe, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
-import { useEffect, useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { cx } from '../../components/ui';
+import { usePageEdges } from '../../lib/pageEdges';
 import { ensureContrast, readableOn } from '../../theme/color';
 import { displayPhone, normalizePhone, whatsappHref } from '../domain/phone';
 import type { ResolvedLook } from '../domain/publicPages';
@@ -90,6 +91,9 @@ export function PublicShell({ lang, venue, children, compact, design, aside, she
 }) {
   const s = tx(lang);
   const style = useMemo(() => ({ ...brandStyle(venue?.brand?.palette), ...(design?.look.vars ?? {}) }) as CSSProperties, [venue?.brand?.palette, design]);
+  // The venue's page owns the screen edges: the status bar and the overscroll take its colours.
+  const root = useRef<HTMLDivElement>(null);
+  usePageEdges(root, style);
   const location = useLocation();
   const [params] = useSearchParams();
   const other = new URLSearchParams(params);
@@ -100,8 +104,8 @@ export function PublicShell({ lang, venue, children, compact, design, aside, she
   const eyebrow = venue?.brand?.displayName && venue.brand.displayName !== venue.name ? venue.brand.displayName : '';
 
   return (
-    <div dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang} style={style} {...(design?.look.attrs ?? {})}
-      className={cx('fz-guest fz-page min-h-screen bg-[#FAF9F7] text-ink', design && 'fz-pp')}>
+    <div ref={root} dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang} style={style} {...(design?.look.attrs ?? {})}
+      className={cx('fz-guest tb-page min-h-screen bg-[#FAF9F7] text-ink', design && 'fz-pp')}>
       <a href="#guest-main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">{t(lang, 'skip')}</a>
 
       <header className={cx('pp-hero relative isolate overflow-hidden', photo ? 'pp-hero-photo' : 'pp-hero-band')}>
@@ -113,7 +117,7 @@ export function PublicShell({ lang, venue, children, compact, design, aside, she
           </>
         )}
         <div className="mx-auto max-w-6xl px-4">
-          <div className="flex items-center justify-end gap-2 pt-3">
+          <div className="flex items-center justify-end gap-2 pt-[calc(var(--fz-safe-top)+0.75rem)]">
             <ThemeButton lang={lang} className="pp-glass" />
             <Link to={`${location.pathname}${other.toString() ? `?${other}` : ''}${location.hash}`} lang={lang === 'en' ? 'he' : 'en'}
               className="pp-glass inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm">
@@ -135,7 +139,7 @@ export function PublicShell({ lang, venue, children, compact, design, aside, she
                 )}
                 <div className="min-w-0">
                   {(eyebrow || (venue.venueType && VENUE_TYPE[lang][venue.venueType])) && (
-                    <p className="pp-eyebrow flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]">
+                    <p className="pp-eyebrow mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]">
                       {venue.venueType && VENUE_TYPE[lang][venue.venueType] && <span className="pp-type-tag rounded-full px-2.5 py-0.5 normal-case tracking-normal">{VENUE_TYPE[lang][venue.venueType]}</span>}
                       {eyebrow && <span className="break-words">{eyebrow}</span>}
                     </p>

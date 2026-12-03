@@ -38,13 +38,13 @@ export function DetailPanel({ shift, selection, selected, states, now, canAct, o
     <div aria-hidden="true" onClick={onClose} className="hs-panel-scrim fixed inset-0 z-40 lg:hidden" />
     <aside ref={ref} tabIndex={-1} aria-label="פרטים"
       className={cx('hs-panel z-50 flex flex-col overflow-hidden bg-[var(--hs-surface)] text-[var(--hs-ink)] outline-none',
-        'fixed inset-x-0 bottom-0 max-h-[88dvh] rounded-t-2xl shadow-lift',
+        'fixed inset-x-0 bottom-0 max-h-[min(88dvh,calc(100dvh-var(--fz-safe-top)-12px))] rounded-t-2xl shadow-lift',
         'lg:sticky lg:top-[7.5rem] lg:inset-auto lg:z-auto lg:max-h-[calc(100vh-9rem)] lg:w-[24rem] lg:shrink-0 lg:self-start lg:rounded-2xl lg:border lg:border-[var(--hs-line)] lg:shadow-none')}>
       <div className="relative flex h-6 items-center justify-center lg:h-2">
         <span className="h-1 w-10 rounded-full bg-[var(--hs-line-strong)] lg:hidden" aria-hidden />
       </div>
       <Button size="sm" variant="ghost" icon={X} onClick={onClose} aria-label="סגירת הפרטים" className="absolute end-2 top-2 z-10 h-11 w-11 rounded-full px-0" />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+var(--fz-safe-bottom))] sm:px-5">
         {selection.kind === 'reservation' && selected && <ReservationDetailView r={selected} shift={shift} now={now} canAct={canAct} onDone={onDone} onAssign={onAssign} />}
         {selection.kind === 'reservation' && !selected && <p className="py-6 text-sm text-ink-muted">ההזמנה לא נמצאת יותר במשמרת הזו.</p>}
         {selection.kind === 'table' && <TableDetail shift={shift} tableId={selection.id} states={states} now={now} canAct={canAct} onDone={onDone} onSelect={onSelect} />}

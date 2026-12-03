@@ -156,9 +156,10 @@ function TabBar({ pending, onMore, moreOpen, access }: { pending: number; onMore
   );
 }
 
-function Sidebar({ onNavigate, pending, access = 'all' }: { onNavigate?: () => void; pending: number; access?: Access }) {
+function Sidebar({ onNavigate, pending, access = 'all', drawer }: { onNavigate?: () => void; pending: number; access?: Access; drawer?: boolean }) {
   return (
-    <div className="fz-sidebar flex h-full flex-col gap-6 px-4 py-5">
+    // As a drawer on a phone it reaches the screen's edges: its content starts below the status bar.
+    <div className={cx('fz-sidebar flex h-full flex-col gap-6 px-4', drawer ? 'overflow-y-auto pb-[calc(var(--fz-safe-bottom)+1.25rem)] pt-[calc(var(--fz-safe-top)+1.25rem)]' : 'py-5')}>
       <div className="px-1">
         <Logo stacked to="/" />
       </div>
@@ -261,12 +262,12 @@ export function AppLayout() {
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="תפריט">
           <button className="absolute inset-0 bg-midnight/50" aria-label="סגירת תפריט" onClick={() => setMobileOpen(false)} />
           <div className="absolute inset-y-0 start-0 w-72 max-w-[85vw] animate-fade-up">
-            <Sidebar pending={pending} access={access} onNavigate={() => setMobileOpen(false)} />
+            <Sidebar pending={pending} access={access} drawer onNavigate={() => setMobileOpen(false)} />
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="סגירת תפריט"
-              className="absolute end-3 top-4 flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-ink/[0.06]"
+              className="absolute end-3 top-[calc(var(--fz-safe-top)+0.5rem)] flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-ink/[0.06]"
             >
               <X className="h-5 w-5" />
             </button>

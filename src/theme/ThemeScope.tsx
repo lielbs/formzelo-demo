@@ -25,15 +25,16 @@ import './premium.css';
 import './signature.css';
 import './media.css';
 import './atelier.css';
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import './page.css';
+import { useMemo, type CSSProperties, type ReactNode, type Ref } from 'react';
 import type { WorkflowTheme } from '../domain/theme';
 import { themeTokens } from './tokens';
 
 /** Applies a theme's tokens to a subtree. Nested scopes simply override. */
-export function ThemeScope({ theme, className, style, children }: { theme: WorkflowTheme; className?: string; style?: CSSProperties; children: ReactNode }) {
+export function ThemeScope({ theme, className, style, children, rootRef }: { theme: WorkflowTheme; className?: string; style?: CSSProperties; children: ReactNode; rootRef?: Ref<HTMLDivElement> }) {
   const tokens = useMemo(() => themeTokens(theme), [theme]);
   return (
-    <div className={className ? `fz ${className}` : 'fz'} style={{ ...tokens.style, ...style }} {...tokens.attrs}>
+    <div ref={rootRef} className={className ? `fz ${className}` : 'fz'} style={{ ...tokens.style, ...style }} {...tokens.attrs}>
       {children}
     </div>
   );

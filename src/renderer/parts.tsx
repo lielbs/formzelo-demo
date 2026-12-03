@@ -228,7 +228,7 @@ export function Stepper({ style, titles, index, onJump }: { style: WorkflowTheme
           </div>
           <div className="fz-segs" aria-hidden>
             {titles.map((_, i) => (
-              <span key={i} className="fz-seg" data-state={state(i)} />
+              <span key={i} className="fz-progress-seg" data-state={state(i)} />
             ))}
           </div>
         </>

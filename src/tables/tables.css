@@ -83,7 +83,7 @@ html.fz-dark .recharts-text { fill: rgb(var(--fz-ink-muted)); }
 html.fz-dark .recharts-default-tooltip { background-color: rgb(var(--fz-surface)) !important; border-color: rgb(var(--fz-cloud-300)) !important; color: rgb(var(--fz-ink)); }
 html.fz-dark .recharts-tooltip-cursor { fill: rgb(var(--fz-cloud-100)); }
 
-html.fz-dark .fz-page { background-color: rgb(var(--fz-cloud)); }
+html.fz-dark .tb-page { background-color: rgb(var(--fz-cloud)); }
 
 /* A <fieldset> defaults to min-inline-size:min-content, which let scrolling rows widen pages. */
 .fz-tables fieldset { min-width: 0; }
@@ -113,11 +113,11 @@ html.fz-dark .fz-pp {
   --pp-accent-soft: var(--pp-d-accent-soft); --pp-accent-ink: var(--pp-d-accent-ink);
 }
 html .fz-guest.fz-pp { --fz-accent: var(--pp-accent); --fz-on-accent: var(--pp-on-accent); }
-html .fz-pp.fz-page {
+html .fz-pp.tb-page {
   background-color: var(--pp-page); background-image: var(--pp-page-image); background-repeat: repeat;
   color: var(--pp-text); font-family: var(--pp-font-body);
 }
-html .fz-pp[data-pp-bg='gradient'].fz-page, html .fz-pp[data-pp-bg='tint'].fz-page { background-repeat: no-repeat; }
+html .fz-pp[data-pp-bg='gradient'].tb-page, html .fz-pp[data-pp-bg='tint'].tb-page { background-repeat: no-repeat; }
 html .fz-pp h1, html .fz-pp h2, html .fz-pp .pp-display {
   font-family: var(--pp-font-display); font-weight: var(--pp-display-weight); letter-spacing: -0.01em;
 }
@@ -246,6 +246,9 @@ html.fz-dark .border-orange-400 { border-color: #c2410c; }
 
 /* ---------- Menu: an editorial list instead of boxed cards ---------- */
 .fz-guest .pp-menu-nav { background-color: color-mix(in srgb, var(--pp-surface, #fff) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* Stuck to the top it stays below the status bar, and the same glass covers the strip above it. */
+.fz-guest .pp-menu-nav { top: var(--fz-safe-top); }
+.fz-guest .pp-menu-nav::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: var(--fz-safe-top); background: inherit; -webkit-backdrop-filter: inherit; backdrop-filter: inherit; pointer-events: none; }
 .fz-guest .pp-menu-section { font-family: var(--pp-font-display, inherit); font-weight: var(--pp-display-weight, 700); letter-spacing: -0.01em; }
 .fz-guest .pp-menu-item + .pp-menu-item { border-top: 1px solid var(--pp-line, #ebe7e0); }
 .fz-guest .pp-menu-leader { border-bottom: 1.5px dotted var(--pp-line-strong, #cfc8bd); }
@@ -304,7 +307,7 @@ html .fz-guest .pp-chip-on .pp-warn { color: inherit; }
   .fz-app:has(.fz-report) > :not(main), body:has(.fz-report) .fz-dock { display: none !important; }
   .fz-app:has(.fz-report) > main { max-width: none; padding: 0 !important; }
   .fz-report { max-width: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .fz-report .fz-card { box-shadow: none; border: 1px solid #e5e7eb; break-inside: avoid; }
+  .fz-report .fz-ui-card { box-shadow: none; border: 1px solid #e5e7eb; break-inside: avoid; }
   .fz-report .rp-section { break-inside: auto; }
   .fz-report table tr, .fz-report .rp-barlist, .fz-report .rp-tile { break-inside: avoid; }
 }

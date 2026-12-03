@@ -5,6 +5,14 @@
 :root {
   --brand: #e96b3d;
   color-scheme: light;
+  /* The safe areas (status bar and Dynamic Island, home indicator, landscape sensor housing), in one
+   * place. Inside the iOS app the WebView runs under the status bar (capacitor.config.ts,
+   * contentInset 'never'), so every bar pinned to an edge pays these: use the tokens, never env()
+   * directly. Tests set them to an iPhone's values (e2e/mock/ios-layout-audit.mjs). */
+  --fz-safe-top: env(safe-area-inset-top, 0px);
+  --fz-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --fz-safe-left: env(safe-area-inset-left, 0px);
+  --fz-safe-right: env(safe-area-inset-right, 0px);
 }
 
 @layer base {
@@ -91,7 +99,7 @@
 .fz-diagram .card { fill: #fff; stroke: #d9dde3; stroke-width: 0.8; }
 
 /* App tab bar height (phones/tablets): bottom-anchored bars and toasts sit above it. */
-:root:has(.fz-app) { --fz-tabbar: calc(84px + env(safe-area-inset-bottom, 0px)); }
+:root:has(.fz-app) { --fz-tabbar: calc(84px + var(--fz-safe-bottom)); }
 @media (min-width: 1024px) { :root:has(.fz-app) { --fz-tabbar: 0px; } }
 
 /* App-like taps: no grey flash or double-tap zoom delay on controls (press motion: src/lib/press.ts). */
@@ -140,7 +148,7 @@ html.fz-dark {
 .fz-dock {
   position: fixed;
   inset-inline: 12px;
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(10px + var(--fz-safe-bottom));
   z-index: 30;
   display: flex;
   align-items: center;
@@ -150,6 +158,8 @@ html.fz-dark {
   pointer-events: none;
 }
 .fz-dock > * { pointer-events: auto; }
+/* Like iOS's own tab bar, the dock keeps its size when the iPhone's text is larger (src/lib/textSize.ts). */
+.fz-dock { -webkit-text-size-adjust: none; }
 @media (min-width: 768px) { .fz-dock-phone { display: none; } }
 @media (min-width: 1024px) { .fz-dock-handheld { display: none; } }
 .fz-dock-items {
@@ -285,16 +295,16 @@ html.fz-dark {
 .fz-confirm { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
 .fz-confirm-scrim { position: absolute; inset: 0; background: rgb(12 17 23 / 0.42); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .fz-confirm-panel {
-  position: relative; width: 100%; max-height: calc(100% - 24px); overflow-y: auto;
-  padding: 10px 20px calc(18px + env(safe-area-inset-bottom));
+  position: relative; width: 100%; max-height: calc(100% - 24px - var(--fz-safe-top)); overflow-y: auto;
+  padding: 10px 20px calc(18px + var(--fz-safe-bottom));
   border-radius: 28px 28px 0 0; background: var(--fz-sheet-bg); color: var(--fz-sheet-ink); text-align: center;
   box-shadow: 0 -12px 40px rgb(12 17 23 / 0.22);
 }
 .fz-confirm-panel .text-ink { color: var(--fz-sheet-ink); }
 .fz-confirm-panel .text-ink-muted { color: var(--fz-sheet-muted); }
 .fz-confirm-grip { display: block; width: 38px; height: 5px; margin: 0 auto 14px; border-radius: 5px; background: var(--fz-sheet-line); }
-.fz-confirm-icon { display: inline-flex; width: 52px; height: 52px; margin-bottom: 12px; align-items: center; justify-content: center; border-radius: 18px; background: #fdecec; color: #c42b2b; }
-html.fz-dark .fz-confirm-icon { background: rgb(229 72 77 / 0.16); color: #ff8b8b; }
+.fz-alert-icon { display: inline-flex; width: 52px; height: 52px; margin-bottom: 12px; align-items: center; justify-content: center; border-radius: 18px; background: #fdecec; color: #c42b2b; }
+html.fz-dark .fz-alert-icon { background: rgb(229 72 77 / 0.16); color: #ff8b8b; }
 .fz-confirm-input {
   display: block; width: 100%; height: 48px; margin-top: 8px; padding-inline: 14px; border-radius: 14px;
   border: 1.5px solid var(--fz-sheet-line); background: var(--fz-sheet-soft); color: var(--fz-sheet-ink); font-size: 16px; text-align: start;
@@ -341,7 +351,10 @@ html.fz-dark .fz-confirm-icon { background: rgb(229 72 77 / 0.16); color: #ff8b8
   h1, h2 { text-wrap: balance; }
   p, dd { overflow-wrap: break-word; }
 }
+/* Every top bar pinned to the top edge (the app's NavBar, the shift header, the menu editor) starts
+ * below the status bar: inside the iOS app the page itself reaches under it. */
 .fz-topbar {
+  padding-top: var(--fz-safe-top);
   background: rgb(var(--fz-bar-bg) / var(--fz-bar-a));
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
@@ -349,7 +362,7 @@ html.fz-dark .fz-confirm-icon { background: rgb(229 72 77 / 0.16); color: #ff8b8
 }
 
 /* ---------- Action sheet (chooseAction in src/components/Confirm.tsx) ---------- */
-.fz-sheet-panel { position: relative; width: 100%; max-width: 440px; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+.fz-sheet-panel { position: relative; width: 100%; max-width: 440px; padding: 0 10px calc(10px + var(--fz-safe-bottom)); display: grid; gap: 8px; }
 .fz-sheet-group { overflow: hidden; border-radius: 18px; background: var(--fz-sheet-bg); color: var(--fz-sheet-ink); box-shadow: 0 10px 40px rgb(12 17 23 / 0.25); }
 .fz-sheet-head { padding: 14px 18px 12px; text-align: center; color: var(--fz-sheet-muted); border-bottom: 0.5px solid var(--fz-sheet-line); }
 .fz-sheet-opt { display: flex; width: 100%; min-height: 56px; align-items: center; gap: 12px; padding: 10px 18px; font-size: 17px; font-weight: 500; color: var(--fz-sheet-ink); transition: background-color 0.12s ease; }
@@ -480,8 +493,8 @@ html.fz-dark :is(.ring-amber-200, .ring-amber-300):not(:is(.fz, .fz-light, .fz-p
 /* viewport-fit=cover lets the page reach under the sensor housing in landscape: pad the sides.
  * (Fixed bars and sheets pad themselves; the bottom inset is in --fz-tabbar and in each sheet.) */
 body {
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  padding-left: var(--fz-safe-left);
+  padding-right: var(--fz-safe-right);
 }
 
 /* Fields at 16px on touch screens: below that, iPhone zooms the page in on focus and the screen jumps.
@@ -544,7 +557,7 @@ html { overscroll-behavior-x: none; }
 html.fz-dark .fz-navback { color: #f4a07c; }
 
 /* Full-screen editors (the form studio): no tab bar, so only the home indicator needs room. */
-@media (max-width: 1023px) { :root:has(.fz-app[data-full]) { --fz-tabbar: env(safe-area-inset-bottom, 0px); } }
+@media (max-width: 1023px) { :root:has(.fz-app[data-full]) { --fz-tabbar: var(--fz-safe-bottom); } }
 
 /* Old in-page "← back" links: the bar carries the way back on phones and tablets. */
 @media (max-width: 1023px) { .fz-crumb { display: none !important; } }
@@ -571,12 +584,16 @@ html.fz-dark .fz-navback { color: #f4a07c; }
   html.fz-kb:has(.fz-app) { --fz-tabbar: 0px; }
 }
 
+/* A branded page whose top edge differs from its body (a dark header over a light page): pulling
+ * down must not reveal a strip in the other colour (src/lib/pageEdges.ts). */
+html.fz-edge-locked, html.fz-edge-locked body { overscroll-behavior-y: none; }
+
 /* Pull to refresh (installed app only): the page follows the finger and the spinner shows above it. */
 html.fz-pull-ptr { overscroll-behavior-y: none; }
 html.fz-pulling :is(.fz-app-main, #shift-main) { transform: translateY(var(--fz-pull, 0px)); }
 .fz-ptr {
   position: fixed; inset-inline: 0; z-index: 35; display: flex; justify-content: center;
-  top: calc(env(safe-area-inset-top) + var(--fz-ptr-bar, 52px) + var(--fz-pull, 0px) / 2 - 14px);
+  top: calc(var(--fz-safe-top) + var(--fz-ptr-bar, 52px) + var(--fz-pull, 0px) / 2 - 14px);
   color: rgb(var(--fz-ink-muted)); pointer-events: none;
 }
 /* =====================================================================================
@@ -610,12 +627,12 @@ html.fz-dark input.fz-switch:checked { background: #e2733f; }
 @media (max-width: 639px) {
   .fz-modal-sheet {
     margin: auto 0 0 !important; width: 100% !important; max-width: none !important;
-    border-radius: 14px 14px 0 0 !important; max-height: calc(100dvh - env(safe-area-inset-top) - 10px) !important;
+    border-radius: 14px 14px 0 0 !important; max-height: calc(100dvh - var(--fz-safe-top) - 10px) !important;
     transition: height 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
   }
   .fz-modal-sheet[data-detent="medium"] { height: 62dvh; }
-  .fz-modal-sheet[data-detent="large"] { max-height: calc(100dvh - env(safe-area-inset-top) - 10px); }
-  .fz-modal-sheet > :last-child { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .fz-modal-sheet[data-detent="large"] { max-height: calc(100dvh - var(--fz-safe-top) - 10px); }
+  .fz-modal-sheet > :last-child { padding-bottom: max(0.75rem, var(--fz-safe-bottom)); }
   .fz-modal-sheet .fz-modal-foot > * { flex: 1 1 0; min-height: 50px; }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
