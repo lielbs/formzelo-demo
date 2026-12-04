@@ -47,12 +47,13 @@ export function nativeAuthStorage() {
 }
 
 /**
- * The floor map's full screen in the app: allow landscape and turn the phone's screen sideways;
+ * The floor map's full screen in the app: while it is open the phone may turn sideways, and the
+ * person turns it (the app does not force the turn: a forced turn breaks the WebView on iOS 26).
  * false goes back to portrait. Nothing on the web (no page can unlock orientation on iOS).
  */
 export function nativeLandscape(on: boolean): void {
   if (!isNative()) return;
-  void nativeBridge().then((b) => b.setLandscape(on, on)).catch(() => undefined);
+  void nativeBridge().then((b) => b.setLandscape(on)).catch(() => undefined);
 }
 
 /** Starts the app-only behaviour once at launch (external links, refresh on return, keyboard). */

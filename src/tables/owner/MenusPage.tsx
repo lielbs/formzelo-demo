@@ -39,7 +39,7 @@ export function MenusPage() {
         )}
       </div>
       {menus.data.length === 0 ? (
-        <EmptyState icon={BookOpen} title="עוד אין תפריט">
+        <EmptyState icon={BookOpen} hue="teal" title="עוד אין תפריט">
           צרו תפריט: קטגוריות, מנות, מחיר לתצוגה, סימון טבעוני/ללא גלוטן ואלרגנים — ואם תרצו גם תמונות.
         </EmptyState>
       ) : (

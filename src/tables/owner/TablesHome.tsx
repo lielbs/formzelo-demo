@@ -2,7 +2,7 @@ import { ArrowLeft, CalendarCheck, LayoutGrid, Lock, Plus, Store, UtensilsCrosse
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isInstalledApp } from '../../components/PullToRefresh';
-import { Badge, Button, buttonClass, Card, EmptyState, ErrorState, FieldLabel, Input, PageHeader, Spinner } from '../../components/ui';
+import { Button, buttonClass, Card, Chip, EmptyState, IconTile, ErrorState, FieldLabel, Input, PageHeader, Spinner } from '../../components/ui';
 import { useActiveOrg } from '../../data/store';
 import { BASE_PATH } from '../../lib/links';
 import { createVenue, getVenue, listVenues } from '../data/client';
@@ -21,15 +21,18 @@ export function suggestSlug(name: string): string {
 }
 
 function VenueCard({ v }: { v: VenueSummary }) {
-  const status = v.status === 'published' ? { tone: 'teal' as const, text: 'מקבל הזמנות' } : v.status === 'paused' ? { tone: 'amber' as const, text: 'הזמנות מושהות' } : { tone: 'neutral' as const, text: 'בהקמה' };
+  const status = v.status === 'published' ? { hue: 'green' as const, text: 'מקבל הזמנות' } : v.status === 'paused' ? { hue: 'amber' as const, text: 'הזמנות מושהות' } : { hue: 'gray' as const, text: 'בהקמה' };
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="break-words text-lg font-semibold leading-snug text-ink">{v.name}</h2>
-          <p className="mt-0.5 text-xs text-ink-muted">התפקיד שלך: {ROLE_HE[v.role] ?? v.role}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <IconTile icon={Store} hue="teal" size="lg" />
+          <div className="min-w-0">
+            <h2 className="break-words text-lg font-semibold leading-snug text-ink">{v.name}</h2>
+            <p className="mt-0.5 text-xs text-ink-muted">התפקיד שלך: {ROLE_HE[v.role] ?? v.role}</p>
+          </div>
         </div>
-        <Badge tone={status.tone}>{status.text}</Badge>
+        <Chip hue={status.hue}>{status.hue === 'green' && <span className="fz-live-dot" aria-hidden />}{status.text}</Chip>
       </div>
       {!v.published && (v.role === 'owner' || v.role === 'manager') && <SetupProgress venueId={v.id} />}
       <div className="mt-auto flex flex-wrap gap-2">
@@ -107,7 +110,7 @@ export function TablesHome() {
     <div className="mx-auto max-w-5xl">
       <PageHeader title="שולחנות" description="כל מקום (סניף) מקבל מפת שולחנות, שעות פתיחה ועמוד הזמנות משלו." />
       {data.venues.length === 0 && !data.canCreate && (
-        <EmptyState icon={UtensilsCrossed} title="עוד לא שובצתם לאף מקום">בעלי העסק יכולים לצרף אתכם למקום מתוך מסך הניהול שלו.</EmptyState>
+        <EmptyState icon={UtensilsCrossed} hue="teal" title="עוד לא שובצתם לאף מקום">בעלי העסק יכולים לצרף אתכם למקום מתוך מסך הניהול שלו.</EmptyState>
       )}
       {data.venues.length > 0 && (
         <div className="mb-8 grid gap-4 sm:grid-cols-2">

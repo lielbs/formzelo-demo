@@ -6,7 +6,7 @@
 import { Bell, BellOff, Settings2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '../../components/Toast';
-import { Button, Card, Spinner } from '../../components/ui';
+import { Button, Card, Spinner, IconTile } from '../../components/ui';
 import {
   enablePush, loadPushSettings, openPushSettings, pushPermission, setPushPreference,
   type PushKind, type PushPermission, type PushSettings,
@@ -60,7 +60,7 @@ function NotificationsCardInApp() {
 
   return (
     <Card className="p-5">
-      <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4" aria-hidden /> התראות</h2>
+      <h2 className="flex items-center gap-2.5 font-semibold"><IconTile icon={Bell} hue="red" size="sm" /> התראות</h2>
 
       {permission === null && <div className="mt-4"><Spinner /></div>}
 

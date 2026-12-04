@@ -3,9 +3,9 @@
  * per device (light, dark, or follow the device), defaults to following the device, and applies
  * only while a staff screen is mounted — public pages keep their own look.
  */
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun, SunMoon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { cx } from '../components/ui';
+import { cx, IconTile } from '../components/ui';
 import { forceStatusBar } from '../lib/statusBar';
 import './tables.css';
 
@@ -99,7 +99,7 @@ export function ThemeChoice({ className }: { className?: string }) {
   const { pref, setPref } = useThemePref();
   return (
     <div className={cx('grid gap-2', className)}>
-      <p className="text-sm font-semibold text-ink">מראה</p>
+      <p className="flex items-center gap-2.5 text-sm font-semibold text-ink"><IconTile icon={SunMoon} hue="indigo" size="sm" /> מראה</p>
       <div role="radiogroup" aria-label="מראה" className="fz-seg w-full">
         {(['system', 'light', 'dark'] as const).map((p) => {
           const Icon = ICONS[p];

@@ -5,7 +5,7 @@
 import { Copy, KeyRound, UserMinus, UserPlus, Users } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { copyText, useToast } from '../../components/Toast';
-import { Badge, Button, Card, ErrorState, Input, Spinner } from '../../components/ui';
+import { Badge, Button, Card, ErrorState, Input, Spinner, IconTile } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { inviteStaff, issueStaffRecovery, listTeam, removeMember, revokeInvitation, setInvitationAccess, setMemberAccess, type MemberAccess, type TeamInvitation, type TeamMember } from '../../production/admin';
 import { ACCESS_HE } from '../../production/access';
@@ -68,8 +68,8 @@ export function TeamCard({ orgId }: { orgId: string }) {
 
   return (
     <Card className="p-5">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <Users className="h-4 w-4" aria-hidden /> חברי צוות
+      <h2 className="flex items-center gap-2.5 font-semibold">
+        <IconTile icon={Users} hue="blue" size="sm" /> חברי צוות
       </h2>
       <p className="mt-0.5 text-xs text-ink-muted">לכל איש צוות בוחרים מה הוא רואה: הכול, רק טפסים ותהליכים, או רק שולחנות. רק בעלים עורכים תהליכים, מיתוג וצוות.</p>
       {error && <ErrorState error={error} onRetry={load} />}

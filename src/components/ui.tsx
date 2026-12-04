@@ -16,7 +16,7 @@ import { useSheetDrag, type Detent } from '../lib/useSheetDrag';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark' | 'success';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
@@ -25,6 +25,8 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-white text-ink shadow-[0_0_0_1px_rgba(24,33,45,0.12)] hover:bg-cloud-100 hover:shadow-[0_0_0_1px_rgba(24,33,45,0.22)]',
   ghost: 'text-ink-muted hover:text-ink hover:bg-ink/[0.05]',
   danger: 'bg-white text-red-700 shadow-[0_0_0_1px_rgba(185,28,28,0.25)] hover:bg-red-50',
+  // Confirming something (approve, seat, done): green, the colour of "ready" everywhere in the app.
+  success: 'fz-btn-success text-white shadow-sm',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg',
@@ -70,6 +72,24 @@ export function ButtonLink({ variant, size, className, icon: Icon, children, ...
       {children}
     </Link>
   );
+}
+
+/** The app's colours by meaning (src/index.css): one hue per meaning, the same on every screen. */
+export type Hue = 'orange' | 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'indigo' | 'teal' | 'pink' | 'gray';
+
+/** An iOS Settings-style icon: a small rounded square in a hue with a white glyph. Decorative. */
+export function IconTile({ icon: Icon, hue, size = 'md', className }: { icon: LucideIcon; hue: Hue; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const glyph = size === 'lg' ? 'h-6 w-6' : size === 'sm' ? 'h-3.5 w-3.5' : 'h-[18px] w-[18px]';
+  return (
+    <span aria-hidden className={cx('fz-tile', className)} data-hue={hue} data-size={size === 'md' ? undefined : size}>
+      <Icon className={glyph} strokeWidth={2.2} />
+    </span>
+  );
+}
+
+/** A soft status chip in a hue (waiting = amber, done = green, problem = red, now = blue). */
+export function Chip({ hue, icon: Icon, children, className }: { hue: Hue; icon?: LucideIcon; children: ReactNode; className?: string }) {
+  return <span className={cx('fz-chip', className)} data-hue={hue}>{Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}{children}</span>;
 }
 
 export function Card({ className, children, as: As = 'div' }: { className?: string; children: ReactNode; as?: 'div' | 'section' | 'article' }) {
@@ -193,12 +213,10 @@ export function ErrorState({ error, onRetry }: { error: Error | string; onRetry?
   );
 }
 
-export function EmptyState({ icon: Icon, title, children, action }: { icon: LucideIcon; title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({ icon, title, children, action, hue = 'gray' }: { icon: LucideIcon; title: string; children?: ReactNode; action?: ReactNode; hue?: Hue }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-ink/[0.12] px-6 py-10 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-ink/[0.05] text-ink-muted">
-        <Icon className="h-5 w-5" aria-hidden />
-      </div>
+      <IconTile icon={icon} hue={hue} size="lg" className="mb-3" />
       <h3 className="text-[17px] font-semibold text-ink [text-wrap:balance]">{title}</h3>
       {children && <p className="mt-1.5 max-w-sm text-[15px] leading-relaxed text-ink-muted [text-wrap:pretty]">{children}</p>}
       {action && <div className="mt-5">{action}</div>}

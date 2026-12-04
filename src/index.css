@@ -110,25 +110,25 @@ button, a, summary, [role="button"], [role="radio"], [role="tab"], [role="menuit
 
 /* ---------- Glass dock (src/components/GlassDock.tsx): phones and tablets ---------- */
 :root {
-  --fz-glass-bg: rgb(255 255 255 / 0.72);
-  --fz-glass-edge: rgb(255 255 255 / 0.75);
+  --fz-glass-bg: rgb(255 255 255 / 0.6);
+  --fz-glass-edge: rgb(255 255 255 / 0.9);
   --fz-glass-line: rgb(30 41 53 / 0.1);
   --fz-glass-shadow: 0 10px 30px -8px rgb(15 20 27 / 0.28), 0 2px 8px rgb(15 20 27 / 0.08);
-  --fz-dock-glow: rgb(30 41 53 / 0.08);
-  --fz-dock-ink: #374151;
-  --fz-dock-on: #9a3412;
+  --fz-dock-glow: rgb(120 120 128 / 0.14);
+  --fz-dock-ink: #3a3a3c;
+  --fz-dock-on: #b83c0a;
   --fz-dock-accent: #c2410c;
   --fz-dock-on-accent: #ffffff;
   --fz-dock-ring: #ffffff;
 }
 html.fz-dark {
   /* Dense enough that labels stay readable over a light preview scrolling underneath. */
-  --fz-glass-bg: rgb(26 32 42 / 0.86);
+  --fz-glass-bg: rgb(26 32 42 / 0.74);
   --fz-glass-edge: rgb(255 255 255 / 0.14);
   --fz-glass-line: rgb(255 255 255 / 0.08);
   --fz-glass-shadow: 0 12px 34px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
-  --fz-dock-glow: rgb(255 255 255 / 0.1);
-  --fz-dock-ink: #c9d2dc;
+  --fz-dock-glow: rgb(255 255 255 / 0.12);
+  --fz-dock-ink: #d1d1d6;
   --fz-dock-on: #fbb592;
   --fz-dock-accent: #f08a62;
   --fz-dock-on-accent: #1a0f0a;
@@ -136,8 +136,8 @@ html.fz-dark {
 }
 .fz-glass {
   background: var(--fz-glass-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  backdrop-filter: blur(26px) saturate(200%);
   border: 1px solid var(--fz-glass-line);
   box-shadow: var(--fz-glass-shadow), inset 0 1px 0 var(--fz-glass-edge);
 }
@@ -242,6 +242,92 @@ html.fz-dark {
 }
 @media (prefers-reduced-motion: reduce) {
   .fz-dock-glow, .fz-dock-item, .fz-dock-icon { transition: none; }
+}
+
+/* ---------- Colour by meaning (IconTile in src/components/ui.tsx, the dock's tabs) ----------
+ * One hue per meaning, the same everywhere: orange = the main action, green = done / ready,
+ * amber = waiting for you, red = a problem, blue = information / happening now. Sections get their
+ * own hue in the menu and the dock (purple forms, teal tables, indigo analytics, pink brand).
+ * --fz-h-*: the tile fill (white glyph); --fz-h-*-ink: text and icons on the page, AA on both themes. */
+:root {
+  --fz-h-orange: 249 115 22; --fz-h-orange-ink: 194 65 12;
+  --fz-h-blue: 10 132 255;   --fz-h-blue-ink: 0 99 204;
+  --fz-h-green: 48 185 87;   --fz-h-green-ink: 22 120 52;
+  --fz-h-amber: 255 159 10;  --fz-h-amber-ink: 154 91 0;
+  --fz-h-red: 255 59 48;     --fz-h-red-ink: 200 30 30;
+  --fz-h-purple: 175 82 222; --fz-h-purple-ink: 138 58 185;
+  --fz-h-indigo: 94 92 230;  --fz-h-indigo-ink: 75 68 200;
+  --fz-h-teal: 20 170 190;   --fz-h-teal-ink: 14 116 144;
+  --fz-h-pink: 255 45 85;    --fz-h-pink-ink: 194 24 91;
+  --fz-h-gray: 142 142 147;  --fz-h-gray-ink: 85 90 100;
+}
+html.fz-dark {
+  --fz-h-orange-ink: 255 159 90; --fz-h-blue-ink: 100 181 255; --fz-h-green-ink: 74 222 128;
+  --fz-h-amber-ink: 255 200 87;  --fz-h-red-ink: 255 122 112;  --fz-h-purple-ink: 215 155 255;
+  --fz-h-indigo-ink: 165 163 255; --fz-h-teal-ink: 103 212 230; --fz-h-pink-ink: 255 122 156;
+  --fz-h-gray-ink: 184 188 196;
+}
+[data-hue="orange"] { --fz-hue: var(--fz-h-orange); --fz-hue-ink: var(--fz-h-orange-ink); }
+[data-hue="blue"] { --fz-hue: var(--fz-h-blue); --fz-hue-ink: var(--fz-h-blue-ink); }
+[data-hue="green"] { --fz-hue: var(--fz-h-green); --fz-hue-ink: var(--fz-h-green-ink); }
+[data-hue="amber"] { --fz-hue: var(--fz-h-amber); --fz-hue-ink: var(--fz-h-amber-ink); }
+[data-hue="red"] { --fz-hue: var(--fz-h-red); --fz-hue-ink: var(--fz-h-red-ink); }
+[data-hue="purple"] { --fz-hue: var(--fz-h-purple); --fz-hue-ink: var(--fz-h-purple-ink); }
+[data-hue="indigo"] { --fz-hue: var(--fz-h-indigo); --fz-hue-ink: var(--fz-h-indigo-ink); }
+[data-hue="teal"] { --fz-hue: var(--fz-h-teal); --fz-hue-ink: var(--fz-h-teal-ink); }
+[data-hue="pink"] { --fz-hue: var(--fz-h-pink); --fz-hue-ink: var(--fz-h-pink-ink); }
+[data-hue="gray"] { --fz-hue: var(--fz-h-gray); --fz-hue-ink: var(--fz-h-gray-ink); }
+
+/* The confirming button (Button variant "success"): green with white text, AA on both themes. */
+.fz-btn-success { background-color: rgb(22 128 61); }
+.fz-btn-success:hover { background-color: rgb(20 108 52); }
+html.fz-dark .fz-btn-success { background-color: rgb(21 128 61); }
+.fz-pending-row { background: rgb(var(--fz-hue) / 0.12); box-shadow: inset 3px 0 0 rgb(var(--fz-hue)); }
+[dir="rtl"] .fz-pending-row { box-shadow: inset -3px 0 0 rgb(var(--fz-hue)); }
+/* An iOS Settings-style icon tile: a small rounded square in the hue, a white glyph. */
+.fz-tile {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 8px; color: #fff;
+  background-color: rgb(var(--fz-hue, var(--fz-h-gray)));
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 60%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(15 20 27 / 0.16);
+}
+.fz-tile[data-size="lg"] { width: 44px; height: 44px; border-radius: 12px; }
+.fz-tile[data-size="sm"] { width: 24px; height: 24px; border-radius: 7px; }
+/* A soft chip in the hue: a status at a glance. */
+.fz-chip {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px;
+  font-size: 13px; font-weight: 600; line-height: 20px;
+  background: rgb(var(--fz-hue) / 0.13); color: rgb(var(--fz-hue-ink));
+}
+html.fz-dark .fz-chip { background: rgb(var(--fz-hue) / 0.2); }
+.fz-ink-hue { color: rgb(var(--fz-hue-ink)); }
+/* "Live": a small green dot that breathes slowly (still when motion is reduced). */
+.fz-live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: rgb(var(--fz-h-green)); flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fz-live-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: fz-live 2.4s ease-out infinite; }
+  @keyframes fz-live { from { transform: scale(1); opacity: 0.55; } to { transform: scale(2.8); opacity: 0; } }
+}
+
+/* The app's backdrop: a soft wash of the brand's warmth and a cool blue at the top of every screen, so
+ * the glass bars have colour to blur and the screens are not flat grey. Scrolls away with the page. */
+.fz-app { position: relative; isolation: isolate; }
+.fz-app::before {
+  content: ''; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(70% 60% at 88% 0%, rgb(var(--fz-h-orange) / 0.16), transparent 72%),
+    radial-gradient(65% 55% at 8% 6%, rgb(var(--fz-h-blue) / 0.11), transparent 70%),
+    radial-gradient(60% 40% at 50% 0%, rgb(var(--fz-h-pink) / 0.06), transparent 70%);
+}
+html.fz-dark .fz-app::before {
+  background:
+    radial-gradient(70% 60% at 88% 0%, rgb(var(--fz-h-orange) / 0.2), transparent 72%),
+    radial-gradient(65% 55% at 8% 6%, rgb(var(--fz-h-indigo) / 0.2), transparent 70%),
+    radial-gradient(60% 40% at 50% 0%, rgb(var(--fz-h-pink) / 0.08), transparent 70%);
+}
+/* People who turned on Reduce Transparency get solid bars. */
+@media (prefers-reduced-transparency: reduce) {
+  .fz-glass { background: rgb(var(--fz-surface, 255 255 255)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 
 /* ---------- Motion across the app: screen changes and list entry ---------- */

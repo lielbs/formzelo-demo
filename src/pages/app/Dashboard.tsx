@@ -326,7 +326,7 @@ export function Dashboard() {
             <RunsTable runs={filtered.slice(0, 8)} workflows={workflows} actions={byRun} />
           ) : (
             <div className="p-4">
-              <EmptyState icon={Inbox} title="אין בקשות בסינון הזה">
+              <EmptyState icon={Inbox} hue="blue" title="אין בקשות בסינון הזה">
                 שלחו את הקישור הציבורי ללקוח — או פתחו אותו בעצמכם כדי לנסות.
               </EmptyState>
             </div>

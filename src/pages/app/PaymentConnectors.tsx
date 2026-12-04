@@ -1,6 +1,6 @@
 /** Catalogue of future payment connectors. Nothing here connects to anything. */
 import { ChevronDown, CreditCard } from 'lucide-react';
-import { Badge, Card } from '../../components/ui';
+import { Badge, Card, IconTile } from '../../components/ui';
 import { PAYMENT_PROVIDERS } from '../../integrations/payments';
 
 const CAP_LABELS = { hosted_checkout: 'דף סליקה מאובטח', payment_link: 'קישור תשלום', tokenization: 'שמירת אמצעי תשלום', invoices: 'חשבוניות', bit: 'Bit' } as const;
@@ -10,8 +10,8 @@ export function PaymentConnectors() {
     <Card as="section" className="p-5 lg:col-span-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-semibold">
-            <CreditCard className="h-4 w-4" aria-hidden /> חיבורי תשלום
+          <h2 className="flex items-center gap-2.5 font-semibold">
+            <IconTile icon={CreditCard} hue="green" size="sm" /> חיבורי תשלום
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
             בדמו פעיל רק <strong className="font-medium text-ink">חיבור מדומה</strong>: כפתורי ״תשלום״ מסמנים סימולציה ואינם מחייבים. הספקים למטה הם קטלוג לתכנון — לא מחוברים, ללא הזנת מפתחות וללא סליקה. תהליכי ״בקשה בלבד״ ו״הצעת מחיר״ עובדים ללא שום ספק.
