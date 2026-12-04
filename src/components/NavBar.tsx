@@ -72,30 +72,50 @@ export function useLargeTitle(main: RefObject<HTMLElement>, routeKey: string) {
   const [state, setState] = useState({ title: '', collapsed: false });
   useEffect(() => {
     const root = main.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
+    if (!root) return;
     let h1: HTMLElement | null = null;
-    let io: IntersectionObserver | null = null;
+    let inline = false;
+    let frame = 0;
     const text = () => (h1?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    // The title counts as gone once it is fully under the room the bar takes: the status bar plus
+    // its row, or only the status bar on a root screen, whose row takes no room (index.css). That
+    // room changes with the screen (a back button, actions in the bar), so it is measured each time.
+    const check = () => {
+      frame = 0;
+      if (!h1 || inline) return;
+      const bar = document.querySelector<HTMLElement>('.fz-navbar');
+      const room = bar ? bar.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(bar).marginBottom) || 0) : 56;
+      const collapsed = h1.getBoundingClientRect().bottom <= room;
+      setState((s) => (s.collapsed === collapsed ? s : { ...s, collapsed }));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
     const watch = () => {
       const next = root.querySelector<HTMLElement>('h1');
-      if (next === h1) {
+      if (next !== h1) {
+        h1 = next;
+        // An editor keeps its title in the bar from the start (inline title, no large title).
+        inline = !!h1?.hasAttribute('data-nav-inline');
+        setState({ title: text(), collapsed: !h1 || inline });
+      } else {
         const t = text();
         setState((s) => (s.title === t ? s : { ...s, title: t }));
-        return;
       }
-      io?.disconnect();
-      h1 = next;
-      if (!h1) { setState({ title: '', collapsed: true }); return; }
-      // An editor keeps its title in the bar from the start (inline title, no large title).
-      if (h1.hasAttribute('data-nav-inline')) { setState({ title: text(), collapsed: true }); return; }
-      setState({ title: text(), collapsed: false });
-      io = new IntersectionObserver(([e]) => setState((s) => (s.collapsed === !e!.isIntersecting ? s : { ...s, collapsed: !e!.isIntersecting })), { rootMargin: '-56px 0px 0px 0px' });
-      io.observe(h1);
+      schedule();
     };
     watch();
     const mo = new MutationObserver(watch);
     mo.observe(root, { childList: true, subtree: true, characterData: true });
-    return () => { mo.disconnect(); io?.disconnect(); };
+    const bar = document.querySelector('.fz-navbar');
+    const barMo = new MutationObserver(schedule);
+    if (bar) barMo.observe(bar, { childList: true, subtree: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      mo.disconnect(); barMo.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [main, routeKey]);
   return state;
 }
@@ -103,7 +123,7 @@ export function useLargeTitle(main: RefObject<HTMLElement>, routeKey: string) {
 export function NavBar({ back, title, collapsed, slotRef }: { back: NavBack | null; title: string; collapsed: boolean; slotRef?: (el: HTMLElement | null) => void }) {
   const navigate = useNavigate();
   return (
-    <header className="fz-topbar fz-navbar sticky top-0 z-20 lg:hidden" data-collapsed={collapsed ? '' : undefined}>
+    <header className="fz-topbar fz-navbar sticky top-0 z-20 lg:hidden" data-collapsed={collapsed ? '' : undefined} data-root={back ? undefined : ''}>
       <div className="relative flex h-[52px] items-center px-1.5">
         {back && (
           <button

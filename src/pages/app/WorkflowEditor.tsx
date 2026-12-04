@@ -10,8 +10,6 @@ import {
   ArrowDown,
   ArrowRight,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Circle,
   GitBranch,
   Play,
@@ -26,7 +24,6 @@ import {
   History,
   Layers,
   MoreHorizontal,
-  MousePointerClick,
   Palette,
   PenLine,
   Plus,
@@ -51,6 +48,7 @@ import { DEMO_SLUGS } from '../../data/seed';
 import { useActiveOrg, useRepo, useRepoQuery } from '../../data/store';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { SaveStatus } from '../../components/SaveStatus';
+import { PreviewStepBar } from './editor/PreviewStepBar';
 import { useDraftAutosave } from '../../lib/useDraftAutosave';
 import { COMPLETION_LABELS, completionOf } from '../../engine/completion';
 import { fieldHasPrice } from '../../engine/pricing';
@@ -815,61 +813,16 @@ export function WorkflowEditor() {
 
   const canvas = (
     <div data-fz-canvas>
-      {/* Wraps instead of squeezing: labels stay on one line in a narrow canvas column. */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        {/* On a phone the preview already is a phone: the size switch would only add a row. */}
-        <div className="hidden sm:block"><DeviceToggle device={device} onChange={setDevice} tablet /></div>
-        <div className="ms-auto flex items-center gap-1.5">
-          {!previewMode && <button
-            type="button"
-            aria-pressed={pickMode}
-            onClick={() => setPickMode((m) => !m)}
-            className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium', pickMode ? 'bg-midnight text-white' : 'bg-cloud-200 text-ink-muted')}
-            title="במצב בחירה, לחיצה על רכיב בתצוגה פותחת את המאפיינים שלו"
-          >
-            <MousePointerClick className="h-3.5 w-3.5" aria-hidden /> {pickMode ? 'מצב בחירה' : 'מצב מילוי'}
-          </button>}
-          <button type="button" aria-label="איפוס תצוגה" title="איפוס תצוגה" className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-muted hover:text-orange-700" onClick={() => setPreviewKey((k) => k + 1)}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden /> <span className="hidden sm:inline">איפוס תצוגה</span>
-          </button>
-        </div>
-      </div>
-      {!previewMode && config.steps.length > 1 && (
-        <div className="mb-2 flex items-center gap-1.5" role="group" aria-label="מעבר בין שלבים בתצוגה">
-          <button
-            type="button"
-            aria-label="השלב הקודם"
-            disabled={config.steps.findIndex((s) => s.id === expandedStepId) <= 0}
-            onClick={() => showStep(config.steps[config.steps.findIndex((s) => s.id === expandedStepId) - 1]!.id)}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-cloud-200 text-ink-muted hover:text-ink disabled:opacity-40"
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
-          <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
-            {config.steps.map((st, si) => (
-              <button
-                key={st.id}
-                type="button"
-                aria-pressed={st.id === expandedStepId}
-                onClick={() => showStep(st.id)}
-                className={cx('inline-flex h-8 max-w-[11rem] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition', st.id === expandedStepId ? 'bg-midnight text-white' : 'bg-white text-ink-muted ring-1 ring-cloud-300 hover:text-ink')}
-              >
-                <span className="tabular-nums opacity-70">{si + 1}</span>
-                <span className="truncate">{st.title || 'שלב ללא שם'}</span>
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="השלב הבא"
-            disabled={config.steps.findIndex((s) => s.id === expandedStepId) >= config.steps.length - 1}
-            onClick={() => showStep(config.steps[config.steps.findIndex((s) => s.id === expandedStepId) + 1]!.id)}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-cloud-200 text-ink-muted hover:text-ink disabled:opacity-40"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
-      )}
+      {/* On a phone the preview already is a phone: the size switch would only add a row. */}
+      <div className="mb-2 hidden sm:block"><DeviceToggle device={device} onChange={setDevice} tablet /></div>
+      <PreviewStepBar
+        steps={previewMode ? [] : config.steps}
+        current={expandedStepId}
+        onStep={showStep}
+        pickMode={previewMode ? undefined : pickMode}
+        onPickMode={() => setPickMode((m) => !m)}
+        onReset={() => setPreviewKey((k) => k + 1)}
+      />
       {previewMode && (
         <p className="mb-2 rounded-xl bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-900" role="note">
           מצב בדיקה: מלאו כמו לקוח — מעבר בין שלבים, שגיאות, תנאים וחישוב מחיר עובדים כמו בקישור הציבורי. שליחה כאן לא נשמרת כבקשה.
@@ -1037,7 +990,7 @@ export function WorkflowEditor() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         {/* One path through the studio (UX audit B1.2): content → design → test → publish. Logic
             (conditions between fields) is part of the content, opened from the button beside it. */}
-        <div className="flex w-full gap-1 overflow-x-auto rounded-xl border border-cloud-200 bg-white p-1 sm:w-auto" role="group" aria-label="שלבי העבודה">
+        <div className="flex w-full gap-1 overflow-x-auto rounded-xl bg-ink/[0.06] p-1 sm:w-auto" role="group" aria-label="שלבי העבודה">
           {(
             [
               ['content', '1 · תוכן', Layers, () => { setPreviewMode(false); if (studioMode !== 'content') select({ kind: 'workflow' }); }],
@@ -1051,7 +1004,7 @@ export function WorkflowEditor() {
               type="button"
               aria-pressed={k === 'content' ? studioMode === 'content' || studioMode === 'logic' : k === 'publish' ? !previewMode && sel.kind === 'publish' : studioMode === k}
               onClick={go}
-              className={cx('inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition sm:flex-none sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange', studioMode === k ? 'bg-midnight text-white' : 'text-ink-muted hover:bg-cloud hover:text-ink')}
+              className={cx('inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition sm:flex-none sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange', studioMode === k ? 'bg-white text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink-muted hover:text-ink')}
             >
               {/* Phones: the segmented control is text only, so "1 · תוכן" stays on one line. */}
               <Icon className="h-4 w-4 max-sm:hidden" aria-hidden />{' '}

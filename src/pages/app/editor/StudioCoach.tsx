@@ -75,7 +75,7 @@ export function StudioCoach({
   const summary = [steps && `${done}/${steps.length} צעדים`, tips.length > 0 && `${tips.length} המלצות`, noteCount > 0 && `${noteCount} לבדיקה`].filter(Boolean).join(' · ');
 
   return (
-    <section aria-label="העוזר של הסטודיו" className="mb-4 rounded-xl border border-cloud-200 bg-white">
+    <section aria-label="העוזר של הסטודיו" className="mb-4 rounded-2xl bg-white">
       <div className="flex items-center gap-2 pe-2">
       <button type="button" onClick={toggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-3 text-start hover:bg-cloud/50">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700" aria-hidden>

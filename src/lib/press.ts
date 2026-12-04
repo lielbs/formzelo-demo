@@ -80,3 +80,55 @@ export function installPressFeedback(doc: Document = document): () => void {
     win.removeEventListener('scroll', release, { capture: true });
   };
 }
+
+/* ── haptics on tap (the iOS app; nothing on the web) ─────────────────────────────────────── */
+
+/** Controls that pick one of several (tabs, segments, chips, switches): the light "tick" iOS
+ *  gives a picker. Every other control gets a light impact. */
+const PICKERS = '[role="tab"],[role="radio"],[role="option"],[role="switch"],[aria-pressed],[aria-checked],input[type="checkbox"],input[type="radio"]';
+const TAPPABLE = `${PRESSABLE},input[type="checkbox"],input[type="radio"]`;
+
+export type TapHaptic = 'selection' | 'light';
+
+/** Which tap a control gives, or null: opted-out areas (`data-no-haptic`) and the dock, which ticks
+ *  on its own (it also ticks while a finger drags across it). */
+export function tapHaptic(el: Element): TapHaptic | null {
+  if (el.closest('[data-no-haptic], .fz-dock')) return null;
+  if (el.matches('[disabled], [aria-disabled="true"]')) return null;
+  return el.matches(PICKERS) ? 'selection' : 'light';
+}
+
+/**
+ * A short tap of the Taptic Engine when a finger lifts off a control it pressed: on release, as iOS
+ * does, and never for a scroll or a drag that started on one. `fire` is the native haptic
+ * (a no-op outside the app).
+ */
+export function installTapHaptics(fire: (kind: TapHaptic) => void, doc: Document = document): () => void {
+  let down: { el: Element; x: number; y: number } | null = null;
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0) { down = null; return; }
+    const el = (e.target as Element | null)?.closest?.(TAPPABLE) ?? null;
+    down = el ? { el, x: e.clientX, y: e.clientY } : null;
+  };
+  const onMove = (e: PointerEvent) => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > MOVE_CANCEL_PX) down = null;
+  };
+  const onUp = (e: PointerEvent) => {
+    const d = down;
+    down = null;
+    if (!d || !d.el.contains(e.target as Node)) return;
+    const kind = tapHaptic(d.el);
+    if (kind) fire(kind);
+  };
+  const cancel = () => { down = null; };
+  doc.addEventListener('pointerdown', onDown, { capture: true, passive: true });
+  doc.addEventListener('pointermove', onMove, { capture: true, passive: true });
+  doc.addEventListener('pointerup', onUp, { capture: true, passive: true });
+  doc.addEventListener('pointercancel', cancel, { capture: true, passive: true });
+  return () => {
+    doc.removeEventListener('pointerdown', onDown, { capture: true });
+    doc.removeEventListener('pointermove', onMove, { capture: true });
+    doc.removeEventListener('pointerup', onUp, { capture: true });
+    doc.removeEventListener('pointercancel', cancel, { capture: true });
+  };
+}

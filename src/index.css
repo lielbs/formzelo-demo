@@ -123,7 +123,7 @@ button, a, summary, [role="button"], [role="radio"], [role="tab"], [role="menuit
 }
 html.fz-dark {
   /* Dense enough that labels stay readable over a light preview scrolling underneath. */
-  --fz-glass-bg: rgb(26 32 42 / 0.74);
+  --fz-glass-bg: rgb(28 28 30 / 0.74);
   --fz-glass-edge: rgb(255 255 255 / 0.14);
   --fz-glass-line: rgb(255 255 255 / 0.08);
   --fz-glass-shadow: 0 12px 34px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
@@ -311,24 +311,30 @@ html.fz-dark .fz-chip { background: rgb(var(--fz-hue) / 0.2); }
 
 /* The app's backdrop: a soft wash of the brand's warmth and a cool blue at the top of every screen, so
  * the glass bars have colour to blur and the screens are not flat grey. Scrolls away with the page. */
-.fz-app { position: relative; isolation: isolate; }
-.fz-app::before {
-  content: ''; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(70% 60% at 88% 0%, rgb(var(--fz-h-orange) / 0.16), transparent 72%),
-    radial-gradient(65% 55% at 8% 6%, rgb(var(--fz-h-blue) / 0.11), transparent 70%),
-    radial-gradient(60% 40% at 50% 0%, rgb(var(--fz-h-pink) / 0.06), transparent 70%);
-}
-html.fz-dark .fz-app::before {
-  background:
-    radial-gradient(70% 60% at 88% 0%, rgb(var(--fz-h-orange) / 0.2), transparent 72%),
-    radial-gradient(65% 55% at 8% 6%, rgb(var(--fz-h-indigo) / 0.2), transparent 70%),
-    radial-gradient(60% 40% at 50% 0%, rgb(var(--fz-h-pink) / 0.08), transparent 70%);
-}
 /* People who turned on Reduce Transparency get solid bars. */
 @media (prefers-reduced-transparency: reduce) {
   .fz-glass { background: rgb(var(--fz-surface, 255 255 255)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+
+/* iOS buttons. Secondary is the system "gray" button: a quiet fill, no stroke. Tinted is the
+ * next step on a row (seat, arrived, finish): the accent at low strength, its text at AA. */
+.fz-btn-gray { background-color: rgb(var(--fz-ink) / 0.06); }
+.fz-btn-gray:hover { background-color: rgb(var(--fz-ink) / 0.1); }
+html.fz-dark .fz-btn-gray { background-color: rgb(255 255 255 / 0.1); }
+html.fz-dark .fz-btn-gray:hover { background-color: rgb(255 255 255 / 0.14); }
+.fz-btn-tinted { background-color: rgb(var(--fz-h-orange) / 0.14); color: rgb(166 67 31); }
+.fz-btn-tinted:hover { background-color: rgb(var(--fz-h-orange) / 0.2); }
+html.fz-dark .fz-btn-tinted { background-color: rgb(var(--fz-h-orange) / 0.2); color: rgb(var(--fz-h-orange-ink)); }
+/* Surfaces sit on the grouped page by contrast alone, as on iOS: no frame around each card. */
+:is(.fz-app, .fz-tables) .fz-ui-card:not(:is(.fz, .fz-light, .fz-phone-frame) *) { box-shadow: none; }
+
+/* A toggle that is on (the builder's pick mode): tinted, not a solid block. */
+.fz-tool-on { background: rgb(var(--fz-h-orange) / 0.14); color: rgb(var(--fz-h-orange-ink)); }
+
+/* A row that scrolls sideways scrolls only sideways, with iOS momentum: with overflow-x set, the
+ * browser makes overflow-y scrollable too, and one pixel of overhang (an underline, a focus ring)
+ * let a finger drag the whole row up and down. The swipe also stays in the row (no page bounce). */
+.overflow-x-auto:not([class*="overflow-y-"]) { overflow-y: hidden; overscroll-behavior-x: contain; }
 
 /* ---------- Motion across the app: screen changes and list entry ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -632,6 +638,15 @@ html { overscroll-behavior-x: none; }
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+/* A root screen (a tab: no back button, no actions) has nothing for the bar's row while its large
+ * title shows, so the row takes no room: the title starts right under the status bar, and the row
+ * shows over the content (glass, with the small title) once the title has scrolled under it. The
+ * status bar strip stays solid so nothing scrolls under the clock. */
+.fz-navbar[data-root]:not(:has(.fz-navslot:not(:empty))) { margin-bottom: -52px; }
+.fz-navbar[data-root]:not([data-collapsed]):not(:has(.fz-navslot:not(:empty))) {
+  pointer-events: none;
+  background: linear-gradient(rgb(var(--fz-cloud)) var(--fz-safe-top), transparent var(--fz-safe-top));
 }
 .fz-navtitle { opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease; }
 .fz-navbar[data-collapsed] .fz-navtitle { opacity: 1; transform: none; }

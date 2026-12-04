@@ -436,11 +436,15 @@
   }
 }
 
-/* poster — creative, oversized type */
+/* poster — creative, oversized type. A hairline edge: the heavy ink outline belongs to the
+ * playful flow, whose cards and stickers share it (a lone black frame reads as a box in a box). */
 .fz-hero[data-layout='poster'] {
-  border: 2.5px solid var(--fz-text);
+  border: 1px solid color-mix(in srgb, var(--fz-text) 12%, transparent);
   box-shadow: var(--fz-shadow);
   min-height: 240px;
+}
+.fz-layout[data-flow='playful'] .fz-hero[data-layout='poster'] {
+  border: 2.5px solid var(--fz-text);
 }
 .fz-hero[data-layout='poster'] .fz-hero-art {
   inset-block-end: -10px;
