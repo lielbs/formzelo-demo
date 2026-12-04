@@ -6,7 +6,7 @@ import { LogOut, Trash2, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import { confirmAction } from '../../components/Confirm';
-import { Button, Card } from '../../components/ui';
+import { Button, Card, IconTile } from '../../components/ui';
 import { NATIVE_BUILD } from '../../lib/native';
 import { deleteMyAccount } from '../../production/admin';
 
@@ -17,7 +17,7 @@ export function AccountCard() {
   const word = 'מחיקה';
   return (
     <Card className="p-5">
-      <h2 className="flex items-center gap-2 font-semibold"><UserRound className="h-4 w-4" aria-hidden /> החשבון שלי</h2>
+      <h2 className="flex items-center gap-2.5 font-semibold"><IconTile icon={UserRound} hue="gray" size="sm" /> החשבון שלי</h2>
       {email && <p className="mt-1 break-all text-sm text-ink-muted"><span className="ltr">{email}</span></p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" icon={LogOut} onClick={() => void signOut().then(() => navigate('/app'))}>יציאה</Button>

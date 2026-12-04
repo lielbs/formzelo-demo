@@ -1,9 +1,9 @@
-import { Database, Download, RotateCcw, Save, Users } from 'lucide-react';
+import { Database, Download, Palette, RotateCcw, Save, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../components/Toast';
-import { Badge, Button, Card, FieldLabel, Input, Modal, PageHeader, Spinner } from '../../components/ui';
+import { Badge, Button, Card, FieldLabel, Input, Modal, PageHeader, Spinner, IconTile } from '../../components/ui';
 import { ThemeChoice } from '../../tables/theme';
 import { useActiveOrg, useRepo, useRepoQuery } from '../../data/store';
 import { formatDate, formatNumber } from '../../lib/format';
@@ -78,7 +78,7 @@ export function Settings() {
       {/* grid-cols-1 = minmax(0,1fr): a long email in the team card can no longer widen the page on phones. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="min-w-0 p-5 lg:col-span-2">
-          <h2 className="font-semibold">מותג וסביבת עבודה</h2>
+          <h2 className="flex items-center gap-2.5 font-semibold"><IconTile icon={Palette} hue="pink" size="sm" /> מותג וסביבת עבודה</h2>
           <form onSubmit={handleSubmit(onSave)} noValidate className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -131,8 +131,8 @@ export function Settings() {
             <TeamCard orgId={org.id} />
           ) : (
           <Card className="p-5">
-              <h2 className="flex items-center gap-2 font-semibold">
-                <Users className="h-4 w-4" aria-hidden /> חברי צוות
+              <h2 className="flex items-center gap-2.5 font-semibold">
+                <IconTile icon={Users} hue="blue" size="sm" /> חברי צוות
               </h2>
               <p className="mt-0.5 text-xs text-ink-muted">{runtimeConfiguration.mode === 'demo' ? 'מדומה — אין התחברות אמיתית בדמו.' : 'חברים פעילים שקיבלו הרשאה לארגון זה.'}</p>
               {info.loading ? (
@@ -151,8 +151,8 @@ export function Settings() {
           )}
 
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-semibold">
-              <Database className="h-4 w-4" aria-hidden /> {runtimeConfiguration.mode === 'demo' ? 'אחסון מקומי' : 'אחסון מאובטח'}
+            <h2 className="flex items-center gap-2.5 font-semibold">
+              <IconTile icon={Database} hue="indigo" size="sm" /> {runtimeConfiguration.mode === 'demo' ? 'אחסון מקומי' : 'אחסון מאובטח'}
             </h2>
             {report && (
               <>

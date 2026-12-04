@@ -6,7 +6,7 @@ import { useRepo, useRepoQuery } from '../data/store';
 import { PENDING_STATUSES } from '../engine/transitions';
 import { Logo } from './Brand';
 import { GlassDock, type DockItem } from './GlassDock';
-import { ButtonLink, cx, ErrorState, PageLoader, Spinner } from './ui';
+import { ButtonLink, cx, ErrorState, IconTile, PageLoader, Spinner, type Hue } from './ui';
 import { useToast } from './Toast';
 import { runtimeConfiguration } from '../production/runtime';
 import { ThemeButton, useStaffTheme } from '../tables/theme';
@@ -19,15 +19,16 @@ import { refreshAll } from '../lib/refresh';
 const TABLES_ONLY = ['/app/tables', '/app/settings'];
 const allowed = (to: string, access: Access) => (access === 'tables' ? TABLES_ONLY.includes(to) : access === 'formangle' ? to !== '/app/tables' : true);
 
-const NAV = [
-  { to: '/app', label: 'לוח בקרה', icon: LayoutDashboard, end: true },
-  { to: '/app/workflows', label: 'טפסים ותהליכים', icon: Workflow },
-  { to: '/app/requests', label: 'בקשות', icon: Inbox, badge: true },
+type NavEntry = { to: string; label: string; icon: typeof Settings; end?: boolean; badge?: boolean; hue: Hue };
+const NAV: NavEntry[] = [
+  { to: '/app', label: 'לוח בקרה', icon: LayoutDashboard, end: true, hue: 'orange' },
+  { to: '/app/workflows', label: 'טפסים ותהליכים', icon: Workflow, hue: 'purple' },
+  { to: '/app/requests', label: 'בקשות', icon: Inbox, badge: true, hue: 'blue' },
   // Formangle Tables needs the real server, so it is not offered in the local demo.
-  ...(runtimeConfiguration.mode === 'production' ? [{ to: '/app/tables', label: 'שולחנות', icon: UtensilsCrossed }] : []),
-  { to: '/app/brand', label: 'ערכת מותג', icon: Palette },
-  { to: '/app/analytics', label: 'אנליטיקה', icon: BarChart3 },
-  { to: '/app/settings', label: 'הגדרות', icon: Settings },
+  ...(runtimeConfiguration.mode === 'production' ? [{ to: '/app/tables', label: 'שולחנות', icon: UtensilsCrossed, hue: 'teal' as const }] : []),
+  { to: '/app/brand', label: 'ערכת מותג', icon: Palette, hue: 'pink' },
+  { to: '/app/analytics', label: 'אנליטיקה', icon: BarChart3, hue: 'indigo' },
+  { to: '/app/settings', label: 'הגדרות', icon: Settings, hue: 'gray' },
 ];
 
 function WorkspaceSwitcher({ compact }: { compact?: boolean }) {
@@ -168,7 +169,7 @@ function Sidebar({ onNavigate, pending, access = 'all', drawer }: { onNavigate?:
         טופס חדש
       </ButtonLink>
       <nav aria-label="ניווט ראשי" className="flex flex-col gap-0.5">
-        {NAV.filter((n) => allowed(n.to, access)).map(({ to, label, icon: Icon, end, badge }) => (
+        {NAV.filter((n) => allowed(n.to, access)).map(({ to, label, icon, end, badge, hue }) => (
           <NavLink
             key={to}
             to={to}
@@ -181,7 +182,7 @@ function Sidebar({ onNavigate, pending, access = 'all', drawer }: { onNavigate?:
               )
             }
           >
-            <Icon className="h-[18px] w-[18px]" aria-hidden />
+            <IconTile icon={icon} hue={hue} size="sm" />
             <span className="flex-1">{label}</span>
             {badge && pending > 0 && (
               <span className="rounded-full bg-orange-700 px-2 py-0.5 text-[11px] font-semibold text-white">

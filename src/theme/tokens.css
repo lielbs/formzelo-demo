@@ -52,7 +52,7 @@
   --fz-side-active: 23 25 31;
   --fz-side-active-a: 0.06;
   --fz-bar-bg: 255 255 255;
-  --fz-bar-a: 0.86;
+  --fz-bar-a: 0.72;
 }
 
 /*
@@ -84,6 +84,6 @@ html.fz-dark {
   --fz-side-active: 255 255 255;
   --fz-side-active-a: 0.07;
   --fz-bar-bg: 14 15 18;
-  --fz-bar-a: 0.86;
+  --fz-bar-a: 0.72;
 }
 html.fz-dark :is(.fz, .fz-light, .fz-phone-frame) { color-scheme: light; }

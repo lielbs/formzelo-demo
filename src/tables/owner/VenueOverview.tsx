@@ -1,10 +1,10 @@
-import { BarChart3, BookOpen, CalendarCheck, Check, Printer, X, CalendarX, ChevronDown, ChevronLeft, Copy, Download, ExternalLink, MessageCircle, Palette, Pause, Play, Settings2, ShieldCheck, Trash2, UserCog, type LucideIcon } from 'lucide-react';
+import { UtensilsCrossed, BarChart3, BookOpen, CalendarCheck, CalendarDays, Check, Clock, ListOrdered, Users, Printer, X, CalendarX, ChevronDown, ChevronLeft, Copy, Download, ExternalLink, MessageCircle, Palette, Pause, Play, Settings2, ShieldCheck, Trash2, UserCog, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { confirmAction } from '../../components/Confirm';
 import { clearLoadCache } from '../../lib/loadCache';
 import { copyText, useToast } from '../../components/Toast';
-import { Badge, Button, ButtonLink, Card, ErrorState, FieldLabel, Input, Select, Spinner, cx } from '../../components/ui';
+import { Badge, Button, ButtonLink, Card, Chip, ErrorState, FieldLabel, IconTile, Input, Select, Spinner, cx, type Hue } from '../../components/ui';
 import { printDocument, saveText } from '../../lib/files';
 import { publicBaseUrl } from '../../lib/links';
 import { qrSvg, whatsappShareUrl } from '../../lib/share';
@@ -165,9 +165,12 @@ export function Today({ venueId, timezone, title }: { venueId: string; timezone:
   return (
     <section aria-labelledby={`venue-today-${venueId}`} className="overflow-hidden rounded-2xl bg-white shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cloud-200 px-5 py-4">
-        <div className="min-w-0">
-          <h2 id={`venue-today-${venueId}`} className="text-lg font-semibold text-ink">{title ?? 'היום'}</h2>
-          <p className="text-sm text-ink-muted">{formatDate(today, 'he', false)}{closedToday ? ' · סגור להזמנות' : ''}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <IconTile icon={UtensilsCrossed} hue="teal" size="lg" />
+          <div className="min-w-0">
+            <h2 id={`venue-today-${venueId}`} className="text-lg font-semibold text-ink">{title ?? 'היום'}</h2>
+            <p className="text-sm text-ink-muted">{formatDate(today, 'he', false)}{closedToday ? ' · סגור להזמנות' : ''}</p>
+          </div>
         </div>
         <ButtonLink to={shiftHref} icon={CalendarCheck} className="h-12 px-5 text-base">פתיחת המשמרת</ButtonLink>
       </div>
@@ -179,8 +182,8 @@ export function Today({ venueId, timezone, title }: { venueId: string; timezone:
         <p className="px-5 py-5 text-[15px] text-ink-muted">עוד אין הזמנות להיום. כשאורחים יזמינו מהקישור, הם יופיעו כאן ובמשמרת.</p>
       ) : (
         <div className="grid gap-x-6 gap-y-4 px-5 py-5 sm:grid-cols-[auto_auto_minmax(0,1fr)] sm:items-end">
-          <Figure value={active.length} unit={active.length === 1 ? 'הזמנה' : 'הזמנות'} />
-          <Figure value={covers} unit="סועדים" note={seatedNow ? `${seatedNow} יושבים עכשיו` : undefined} />
+          <Figure value={active.length} unit={active.length === 1 ? 'הזמנה' : 'הזמנות'} icon={CalendarDays} hue="blue" />
+          <Figure value={covers} unit="סועדים" icon={Users} hue="purple" live={seatedNow ? `${seatedNow} יושבים עכשיו` : undefined} />
           <div className="grid gap-1.5 text-[15px] sm:justify-self-end sm:text-end">
             {next && (
               <p className="text-ink">
@@ -188,8 +191,12 @@ export function Today({ venueId, timezone, title }: { venueId: string; timezone:
                 <b className="tabular-nums">{next.time}</b> · {next.guestName} · {next.party} סועדים
               </p>
             )}
-            {pending > 0 && <p className="font-semibold text-red-800">{pending === 1 ? 'הזמנה אחת מחכה לאישור שלכם' : `${pending} הזמנות מחכות לאישור שלכם`}</p>}
-            {waiting > 0 && <p className="text-ink-muted">{waiting === 1 ? 'אורח אחד ברשימת ההמתנה' : `${waiting} אורחים ברשימת ההמתנה`}</p>}
+            {(pending > 0 || waiting > 0) && (
+              <p className="flex flex-wrap gap-2 sm:justify-end">
+                {pending > 0 && <Chip hue="amber" icon={Clock}>{pending === 1 ? 'הזמנה אחת מחכה לאישור שלכם' : `${pending} הזמנות מחכות לאישור שלכם`}</Chip>}
+                {waiting > 0 && <Chip hue="blue" icon={ListOrdered}>{waiting === 1 ? 'אורח אחד ברשימת ההמתנה' : `${waiting} אורחים ברשימת ההמתנה`}</Chip>}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -215,10 +222,10 @@ function PendingRow({ r, onDone }: { r: ShiftReservation; onDone: () => unknown 
     finally { setBusy(null); }
   };
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2">
+    <li className="fz-pending-row flex flex-wrap items-center gap-2 rounded-xl px-3 py-2" data-hue="amber">
       <span className="min-w-0 flex-1 text-[15px]"><b className="tabular-nums">{r.time}</b> · {r.guestName} · {r.party} סועדים{r.approvalRule && r.approvalRule !== 'venue_default' ? <span className="text-sm text-ink-muted"> · לפי כלל</span> : null}</span>
-      <Button size="sm" icon={Check} loading={busy === 'approve'} disabled={!!busy} onClick={() => void decide('approve')} className="h-10">אישור</Button>
-      <Button size="sm" variant="ghost" icon={X} loading={busy === 'reject'} disabled={!!busy} onClick={() => void decide('reject')} className="h-10 text-red-700">דחייה</Button>
+      <Button size="sm" variant="success" icon={Check} loading={busy === 'approve'} disabled={!!busy} onClick={() => void decide('approve')} className="h-10">אישור</Button>
+      <Button size="sm" variant="danger" icon={X} loading={busy === 'reject'} disabled={!!busy} onClick={() => void decide('reject')} className="h-10">דחייה</Button>
     </li>
   );
 }
@@ -240,11 +247,15 @@ function printKit(venueName: string, codes: { title: string; url: string }[]) {
 /** The QR code as an SVG file: a download on the web, the share sheet in the app. */
 const saveQr = (url: string, name: string) => void saveText(qrSvg(url, { size: 1024 }), name, 'image/svg+xml');
 
-function Figure({ value, unit, note }: { value: number; unit: string; note?: string }) {
+function Figure({ value, unit, icon, hue, live }: { value: number; unit: string; icon: LucideIcon; hue: Hue; live?: string }) {
   return (
-    <div>
-      <p className="text-ink"><b className="text-[40px] font-bold leading-none tracking-tight tabular-nums">{value}</b> <span className="text-base font-medium text-ink-muted">{unit}</span></p>
-      {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
+    <div className="flex items-start gap-3">
+      <IconTile icon={icon} hue={hue} className="mt-1.5" />
+      <div>
+        <p className="text-ink"><b className="text-[40px] font-bold leading-none tracking-tight tabular-nums">{value}</b> <span className="text-base font-medium text-ink-muted">{unit}</span></p>
+        {/* Who is at the tables right now: a breathing green dot says "live". */}
+        {live && <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-ink-muted"><span className="fz-live-dot" aria-hidden />{live}</p>}
+      </div>
     </div>
   );
 }

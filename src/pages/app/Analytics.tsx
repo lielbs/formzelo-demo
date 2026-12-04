@@ -100,7 +100,7 @@ export function Analytics() {
       )}
 
       {metrics.total === 0 ? (
-        <EmptyState icon={BarChart3} title="אין נתונים בטווח הזה">
+        <EmptyState icon={BarChart3} hue="indigo" title="אין נתונים בטווח הזה">
           {includeDemo ? 'הרחיבו את הטווח או שלחו בקשה דרך קישור ציבורי.' : 'עדיין אין בקשות אמיתיות (שאינן דמו). שלחו בקשה דרך קישור ציבורי כדי לראות אותה כאן.'}
         </EmptyState>
       ) : (

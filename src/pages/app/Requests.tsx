@@ -127,7 +127,7 @@ export function Requests() {
           <RunsTable runs={list} workflows={workflows} actions={byRun} />
         </Card>
       ) : (
-        <EmptyState icon={Inbox} title={runs.length ? 'אין בקשות שתואמות לסינון' : 'עדיין אין בקשות'}>
+        <EmptyState icon={Inbox} hue="blue" title={runs.length ? 'אין בקשות שתואמות לסינון' : 'עדיין אין בקשות'}>
           {runs.length ? 'נסו לשנות את הסינון או החיפוש.' : 'פרסמו תהליך ושלחו את הקישור — בקשות יופיעו כאן מיד.'}
         </EmptyState>
       )}
