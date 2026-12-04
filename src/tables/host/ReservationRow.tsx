@@ -109,7 +109,7 @@ export function ReservationRow({ r, now, labels, selected, canAct, next = false,
         <span className={cx('hs-row-col hidden md:flex', needsTable && 'hs-warn')}><Armchair className="h-4 w-4" aria-hidden />{tables ? <><span className="sr-only">שולחן </span>{tables}</> : <><span aria-hidden>—</span><span className="sr-only">בלי שולחן</span></>}</span>
         <span className="sr-only"> — פתיחת פרטים</span>
       </button>
-      <span className="hs-row-action">
+      <span className="hs-row-action" data-action={action ?? undefined}>
         {action && canAct && (
           <Button size="md" variant={action === 'approve' ? 'primary' : 'tinted'} loading={busy} onClick={run}
             aria-label={`${ACTION_HE[action]} — ${r.guestName}`} className="h-11 min-w-[5.5rem] px-3.5">
@@ -119,9 +119,9 @@ export function ReservationRow({ r, now, labels, selected, canAct, next = false,
       </span>
       {(err || (r.status === 'pending_approval' && r.pendingExpiresAt) || r.overrideReason) && (
         <div className="hs-row-extra">
-          {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+          {err && <p role="alert" className="hs-text-error text-sm">{err}</p>}
           {r.status === 'pending_approval' && r.pendingExpiresAt && (
-            <p className="text-amber-800">ממתין לאישור שלכם{r.approvalRule && r.approvalRule !== 'venue_default' ? ' (לפי כלל)' : ''}</p>
+            <p className="hs-text-error">ממתין לאישור שלכם{r.approvalRule && r.approvalRule !== 'venue_default' ? ' (לפי כלל)' : ''}</p>
           )}
           {r.overrideReason && <p className="hs-muted"><Info className="inline h-3 w-3" aria-hidden /> חריגה באישור מנהל: {r.overrideReason}</p>}
         </div>

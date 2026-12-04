@@ -127,7 +127,7 @@ export function QuickAdd({ mode: initial, shift, states, onClose, onDone }: {
               <option value="auto">השולחן המתאים ביותר שפנוי עכשיו</option>
               {freeNow.map((t) => <option key={t.id} value={t.id}>שולחן {t.label} ({t.maxCovers} מק׳)</option>)}
             </Select>
-            {freeNow.length === 0 && <p className="mt-1 text-sm text-amber-800">אין כרגע שולחן פנוי בגודל הזה — אפשר להוסיף לרשימת ההמתנה.</p>}
+            {freeNow.length === 0 && <p className="hs-text-warn mt-1 text-sm">אין כרגע שולחן פנוי בגודל הזה — אפשר להוסיף לרשימת ההמתנה.</p>}
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -150,10 +150,10 @@ export function QuickAdd({ mode: initial, shift, states, onClose, onDone }: {
           <FieldLabel htmlFor="qa-req">{mode === 'waitlist' ? 'הערה' : 'בקשות'} (רשות)</FieldLabel>
           <Input id="qa-req" value={requests} maxLength={300} onChange={(e) => setRequests(e.target.value)} />
         </div>
-        {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="hs-note" data-tone="error">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onClose} className="h-11">ביטול</Button>
-          <Button type="submit" loading={busy} className="h-11">
+          <Button type="submit" variant="accent" loading={busy} className="h-11">
             {mode === 'phone' ? 'שמירת ההזמנה' : mode === 'walk_in' ? 'הושבה עכשיו' : 'הוספה לרשימה'}
           </Button>
         </div>

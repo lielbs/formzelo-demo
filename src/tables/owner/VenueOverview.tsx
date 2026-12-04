@@ -193,8 +193,8 @@ export function Today({ venueId, timezone, title }: { venueId: string; timezone:
             )}
             {(pending > 0 || waiting > 0) && (
               <p className="flex flex-wrap gap-2 sm:justify-end">
-                {pending > 0 && <Chip hue="amber" icon={Clock}>{pending === 1 ? 'הזמנה אחת מחכה לאישור שלכם' : `${pending} הזמנות מחכות לאישור שלכם`}</Chip>}
-                {waiting > 0 && <Chip hue="blue" icon={ListOrdered}>{waiting === 1 ? 'אורח אחד ברשימת ההמתנה' : `${waiting} אורחים ברשימת ההמתנה`}</Chip>}
+                {pending > 0 && <Chip hue="red" icon={Clock}>{pending === 1 ? 'הזמנה אחת מחכה לאישור שלכם' : `${pending} הזמנות מחכות לאישור שלכם`}</Chip>}
+                {waiting > 0 && <Chip hue="gray" icon={ListOrdered}>{waiting === 1 ? 'אורח אחד ברשימת ההמתנה' : `${waiting} אורחים ברשימת ההמתנה`}</Chip>}
               </p>
             )}
           </div>
@@ -222,7 +222,7 @@ function PendingRow({ r, onDone }: { r: ShiftReservation; onDone: () => unknown 
     finally { setBusy(null); }
   };
   return (
-    <li className="fz-pending-row flex flex-wrap items-center gap-2 rounded-xl px-3 py-2" data-hue="amber">
+    <li className="fz-pending-row flex flex-wrap items-center gap-2 rounded-xl px-3 py-2" data-hue="red">
       <span className="min-w-0 flex-1 text-[15px]"><b className="tabular-nums">{r.time}</b> · {r.guestName} · {r.party} סועדים{r.approvalRule && r.approvalRule !== 'venue_default' ? <span className="text-sm text-ink-muted"> · לפי כלל</span> : null}</span>
       <Button size="sm" variant="success" icon={Check} loading={busy === 'approve'} disabled={!!busy} onClick={() => void decide('approve')} className="h-10">אישור</Button>
       <Button size="sm" variant="danger" icon={X} loading={busy === 'reject'} disabled={!!busy} onClick={() => void decide('reject')} className="h-10">דחייה</Button>
@@ -253,8 +253,8 @@ function Figure({ value, unit, icon, hue, live }: { value: number; unit: string;
       <IconTile icon={icon} hue={hue} className="mt-1.5" />
       <div>
         <p className="text-ink"><b className="text-[40px] font-bold leading-none tracking-tight tabular-nums">{value}</b> <span className="text-base font-medium text-ink-muted">{unit}</span></p>
-        {/* Who is at the tables right now: a breathing green dot says "live". */}
-        {live && <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-ink-muted"><span className="fz-live-dot" aria-hidden />{live}</p>}
+        {/* Who is at the tables right now: a breathing dot in the seated colour says "live". */}
+        {live && <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-ink-muted"><span className="fz-live-dot" data-state="seated" aria-hidden />{live}</p>}
       </div>
     </div>
   );

@@ -14,29 +14,30 @@
   --hs-accent-soft: #fff1e8;
   --hs-on-accent: #ffffff;
   --hs-page: rgb(var(--fz-cloud));
-  --hs-attention: #b42318;
-  --hs-upcoming: #0063cc;
-  --hs-arrived: #9a5b00;
-  --hs-seated: #167834;
-  --hs-done: #94a3b8;
+  /* Reservation states: the shared state colours (src/theme/tokens.css). */
+  --hs-attention: var(--fz-state-attention);
+  --hs-upcoming: var(--fz-state-expected);
+  --hs-arrived: var(--fz-state-arrived);
+  --hs-seated: var(--fz-state-seated);
+  --hs-done: var(--fz-state-done);
+  /* A clock running out (waiting near the quote, the last minutes of a stay): not a state. */
+  --hs-warn: var(--fz-state-warn);
+  /* Depth: a soft warm lift for the grouped surfaces (no borders, no heavy shadow). */
+  --hs-raise: 0 1px 2px rgb(60 40 20 / 0.05), 0 10px 26px -18px rgb(60 40 20 / 0.3);
   --hs-scrim: rgb(15 20 27 / 0.45);
 }
 html.fz-dark .fz-tables {
-  --hs-surface: rgb(28 28 30);
-  --hs-surface-2: rgb(44 44 46);
-  --hs-line: rgb(56 56 58);
-  --hs-line-strong: rgb(92 97 110);
-  --hs-ink: rgb(236 237 241);
-  --hs-muted: rgb(165 170 181);
-  --hs-accent: #f08a62;
-  --hs-accent-soft: #3a2218;
-  --hs-on-accent: #1a0f0a;
-  --hs-page: rgb(0 0 0);
-  --hs-attention: #ff8f80;
-  --hs-upcoming: #64b5ff;
-  --hs-arrived: #ffc857;
-  --hs-seated: #4ade80;
-  --hs-done: #64748b;
+  --hs-surface: rgb(28 26 24);
+  --hs-surface-2: rgb(39 36 33);
+  --hs-line: rgb(52 48 44);
+  --hs-line-strong: rgb(84 78 71);
+  --hs-ink: rgb(240 237 233);
+  --hs-muted: rgb(172 165 157);
+  --hs-accent: #e8835a;
+  --hs-accent-soft: #3a2519;
+  --hs-on-accent: #1a0c06;
+  --hs-page: rgb(12 11 10);
+  --hs-raise: 0 0 0 0.5px rgb(255 240 225 / 0.05), 0 12px 30px -18px rgb(0 0 0 / 0.9);
   --hs-scrim: rgb(0 0 0 / 0.6);
 }
 
@@ -199,21 +200,36 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 
 /* =====================================================================================
  * Shift, 2026-11 redesign: figures with units, state tabs, row lists, details sheet.
- * Colour means state only: attention (red), upcoming (slate), arrived (orange), seated (green).
+ * Colour means state only: attention (red), expected (amber), arrived (teal), seated (blue), done (grey).
  * ===================================================================================== */
 
-/* Status: a small rounded square in the state colour plus words. */
+/*
+ * Status: a shape in the state colour plus words, so it reads without colour (colour-vision safe):
+ * expected ○ hollow, arrived ◐ half, seated ● full, attention ◆ diamond, done — dash.
+ * Live states sit in a soft capsule of their colour; finished ones are plain grey words.
+ */
 .hs-status { color: var(--hs-ink); }
-.hs-status-dot { height: 8px; width: 8px; flex: none; border-radius: 3px; background: var(--hs-tone, var(--hs-line-strong)); }
+.hs-status-dot { height: 8px; width: 8px; flex: none; border-radius: 999px; background: var(--hs-tone, var(--hs-line-strong)); }
+/* The shape comes from the chip's or tab's own state, never from the row around it (a row that needs
+ * attention can hold a party that has arrived). */
+:is(.hs-status, .hs-tab).hs-tone-upcoming > .hs-status-dot { background: transparent; box-shadow: inset 0 0 0 2px var(--hs-tone); }
+:is(.hs-status, .hs-tab).hs-tone-arrived > .hs-status-dot { background: linear-gradient(90deg, var(--hs-tone) 50%, transparent 50%); box-shadow: inset 0 0 0 2px var(--hs-tone); }
+:is(.hs-status, .hs-tab).hs-tone-attention > .hs-status-dot { border-radius: 1.5px; transform: rotate(45deg) scale(0.86); }
+:is(.hs-status, .hs-tab).hs-tone-done > .hs-status-dot { height: 2px; border-radius: 2px; }
+.hs-status:is(.hs-tone-upcoming, .hs-tone-arrived, .hs-tone-seated, .hs-tone-attention) {
+  padding: 1px 8px 1px 7px; border-radius: 999px; font-weight: 600;
+  color: var(--hs-tone); background: color-mix(in srgb, var(--hs-tone) 11%, transparent);
+}
 .hs-status[data-status="cancelled"], .hs-status[data-status="rejected"], .hs-status[data-status="expired"], .hs-status[data-status="completed"] { color: var(--hs-muted); }
-.hs-status[data-status="late"], .hs-status[data-status="no_show"] { color: var(--hs-attention); }
+/* Cancelled and turned down say so in words, in a muted red. */
+.hs-status:is([data-status="cancelled"], [data-status="rejected"]) { color: color-mix(in srgb, var(--hs-attention) 62%, var(--hs-muted)); }
 .hs-warn { color: var(--hs-attention); font-weight: 600; }
 .hs-conn { color: var(--hs-muted); }
 .hs-conn svg { color: var(--hs-tone); }
 
 /* ---- Summary: three figures (units in words), then bookings by state ---- */
 .hs-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
-.hs-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: 14px; background: var(--hs-line); }
+.hs-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: 14px; background: var(--hs-line); box-shadow: var(--hs-raise); }
 .hs-kpis:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .hs-kpis > div { min-width: 0; background: var(--hs-surface); padding: 8px 12px 10px; }
 .hs-kpis dt { color: var(--hs-muted); font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -237,18 +253,24 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 .hs-tab[aria-pressed="true"] { color: var(--hs-ink); font-weight: 600; }
 .hs-tab[aria-pressed="true"]::after { content: ""; position: absolute; inset-inline: 8px; bottom: 0; height: 2px; border-radius: 2px; background: var(--hs-ink); }
 .hs-tab[data-empty]:not([aria-pressed="true"]) .hs-status-dot { opacity: 0.4; }
-.hs-tab-n { font-variant-numeric: tabular-nums; font-weight: 600; color: inherit; }
+/* A tab's count is in its state colour, so the shift's shape reads at a glance. */
+.hs-tab-n { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--hs-tone, inherit); }
+.hs-tab[data-empty] .hs-tab-n { color: inherit; }
 
 /* ---- Lists: grouped rows with hairline separators ---- */
 .hs-section-h { display: flex; align-items: baseline; gap: 8px; padding: 0 4px 6px; color: var(--hs-muted); font-size: 13px; font-weight: 500; }
 .hs-section-h b { color: var(--hs-ink); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.hs-list { overflow: hidden; border-radius: 14px; background: var(--hs-surface); color: var(--hs-ink); }
+.hs-list { overflow: hidden; border-radius: 14px; background: var(--hs-surface); color: var(--hs-ink); box-shadow: var(--hs-raise); }
 .hs-list > li + li { border-top: 1px solid var(--hs-line); }
 
 .hs-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding-inline-end: 10px; transition: background-color 0.15s; }
 .hs-row:hover { background: color-mix(in srgb, var(--hs-surface-2) 55%, var(--hs-surface)); }
 .hs-row[data-selected] { background: var(--hs-accent-soft); }
 .hs-row[data-next]::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--hs-accent); }
+/* A thin state edge at the start of each live row; the next party's edge is the accent instead. */
+.hs-row:not([data-dim]):not([data-next])::after { content: ""; position: absolute; inset-block: 12px; inset-inline-start: 0; width: 2.5px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--hs-tone); opacity: 0.75; pointer-events: none; }
+/* The time carries the state colour too; finished rows stay grey. */
+.hs-row:not([data-dim]) .hs-row-time b { color: var(--hs-tone); }
 /* Done rows step back, but their small grey text keeps 4.5:1 (axe, stage 7). */
 .hs-row[data-dim] .hs-row-main { opacity: 0.85; }
 .hs-row-main { display: grid; min-height: 60px; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 0; padding-inline-start: 14px; text-align: start; border-radius: var(--fz-r-lg); }
@@ -260,16 +282,16 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 .hs-sat { display: flex; flex-direction: column; gap: 3px; }
 .hs-sat-bar { display: block; width: 42px; height: 3px; border-radius: 2px; background: var(--hs-line); overflow: hidden; }
 .hs-sat-bar > span { display: block; height: 100%; background: var(--hs-seated, #2f7d5b); }
-.hs-sat[data-tone="soon"] { color: var(--hs-arrived, #b45309); font-weight: 650; }
-.hs-sat[data-tone="soon"] .hs-sat-bar > span { background: var(--hs-arrived, #b45309); }
-.hs-sat[data-tone="over"] { color: var(--hs-attention, #b91c1c); font-weight: 650; }
-.hs-sat[data-tone="over"] .hs-sat-bar > span { background: var(--hs-attention, #b91c1c); }
+.hs-sat[data-tone="soon"] { color: var(--hs-warn); font-weight: 650; }
+.hs-sat[data-tone="soon"] .hs-sat-bar > span { background: var(--hs-warn); }
+.hs-sat[data-tone="over"] { color: var(--hs-attention); font-weight: 650; }
+.hs-sat[data-tone="over"] .hs-sat-bar > span { background: var(--hs-attention); }
 /* Waiting at the door / over the planned stay (A3.4). */
 .hs-wait { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--hs-muted); white-space: nowrap; }
-.hs-wait[data-warn] { color: var(--hs-attention, #b91c1c); font-weight: 650; }
+.hs-wait[data-warn] { color: var(--hs-attention); font-weight: 650; }
 /* Seated parties folded into one line at the top of today's list (A3.1). */
 .hs-seatedfold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px;
-  background: var(--hs-surface); color: var(--hs-ink); font-size: 14.5px; font-weight: 600; text-align: start; }
+  background: var(--hs-surface); color: var(--hs-ink); font-size: 14.5px; font-weight: 600; text-align: start; box-shadow: var(--hs-raise); }
 .hs-seatedfold small { color: var(--hs-muted); font-weight: 500; }
 .hs-row-guest { display: grid; min-width: 0; gap: 3px; }
 .hs-row-name { overflow-wrap: anywhere; font-size: 15.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -363,7 +385,7 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 .hs-wl-wait b { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .hs-wl-wait small { color: var(--hs-muted); font-size: 11.5px; }
 /* Waiting against what the party was told (UX audit A5.1). */
-.hs-wl-wait[data-tone="near"] b, .hs-wl-wait[data-tone="near"] small { color: var(--hs-arrived); }
+.hs-wl-wait[data-tone="near"] b, .hs-wl-wait[data-tone="near"] small { color: var(--hs-warn); }
 .hs-wl-wait[data-tone="over"] b, .hs-wl-wait[data-tone="over"] small { color: var(--hs-attention); font-weight: 700; }
 .hs-quiet { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; border-radius: var(--fz-r-lg); padding-inline: 10px; color: var(--hs-muted); font-size: 14px; font-weight: 500; }
 .hs-quiet:hover { color: var(--hs-ink); background: var(--hs-surface-2); }
@@ -395,3 +417,22 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 .hs-progress::after { content: ""; position: absolute; inset-block: 0; width: 35%; background: var(--hs-accent); animation: hs-progress 0.9s ease-in-out infinite; }
 @keyframes hs-progress { from { inset-inline-start: -35%; } to { inset-inline-start: 100%; } }
 @media (prefers-reduced-motion: reduce) { .hs-progress::after { animation: none; inset-inline-start: 0; width: 100%; opacity: 0.5; } }
+
+/* ---- A row's one-tap action previews the state it leads to (arrive = teal, seat = blue) ---- */
+.fz-tables .hs-row-action[data-action="arrive"] .fz-ui-btn.fz-btn-tinted { --hs-tone: var(--hs-arrived); }
+.fz-tables .hs-row-action[data-action="seat"] .fz-ui-btn.fz-btn-tinted { --hs-tone: var(--hs-seated); }
+.fz-tables .hs-row-action:is([data-action="arrive"], [data-action="seat"]) .fz-ui-btn.fz-btn-tinted {
+  background: color-mix(in srgb, var(--hs-tone) 13%, transparent); color: var(--hs-tone);
+}
+.fz-tables .hs-row-action:is([data-action="arrive"], [data-action="seat"]) .fz-ui-btn.fz-btn-tinted:hover {
+  background: color-mix(in srgb, var(--hs-tone) 19%, transparent);
+}
+
+/* ---- Notes: warnings and errors in the shared state colours (no stray Tailwind ambers and reds) ---- */
+.hs-note { border-radius: 12px; padding: 8px 12px; font-size: 14px; color: var(--hs-ink); }
+.hs-note[data-tone="warn"] { background: color-mix(in srgb, var(--hs-warn) 10%, var(--hs-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-warn) 26%, transparent); }
+.hs-note[data-tone="error"] { background: color-mix(in srgb, var(--hs-attention) 9%, var(--hs-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-attention) 24%, transparent); }
+.hs-note[data-tone="info"] { background: var(--hs-surface-2); }
+.hs-note[data-band] { border-radius: 0; box-shadow: none; padding: 8px 16px; border-top: 1px solid var(--hs-line); }
+.hs-text-warn { color: var(--hs-warn); }
+.hs-text-error { color: var(--hs-attention); }

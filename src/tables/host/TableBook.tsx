@@ -123,7 +123,7 @@ export function TableBook({ shift, table, state, now, initial, onClose, onDone }
         </div>
 
         {mode === 'now' && (
-          <p role="status" className={cx('rounded-xl px-3 py-2 text-sm', walk.ok ? 'bg-[var(--hs-surface-2)]' : 'border border-amber-300 bg-amber-50 text-amber-900')}>{walkNote}</p>
+          <p role="status" className="hs-note" data-tone={walk.ok ? 'info' : 'warn'}>{walkNote}</p>
         )}
 
         <fieldset>
@@ -148,7 +148,7 @@ export function TableBook({ shift, table, state, now, initial, onClose, onDone }
             ) : slots.length === 0 || upcoming === 0 ? (
               <p className="hs-muted text-sm">{slots.length === 0 ? 'אין משמרות פתוחות ביום הזה.' : 'כל השעות של היום כבר עברו.'}</p>
             ) : free === 0 ? (
-              <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">אין היום שעה פנויה בשולחן הזה לגודל הזה. נסו שולחן אחר או מספר סועדים אחר.</p>
+              <p className="hs-note" data-tone="warn">אין היום שעה פנויה בשולחן הזה לגודל הזה. נסו שולחן אחר או מספר סועדים אחר.</p>
             ) : null}
             {slots && slots.map((s) => ({ ...s, times: s.times.filter((t) => t.reason !== 'passed') })).filter((s) => s.times.length).map((s) => (
               <div key={s.key} className="mb-3 last:mb-0">
@@ -187,7 +187,7 @@ export function TableBook({ shift, table, state, now, initial, onClose, onDone }
           <FieldLabel htmlFor="tb-req">בקשות (רשות)</FieldLabel>
           <Input id="tb-req" value={requests} maxLength={300} onChange={(e) => setRequests(e.target.value)} />
         </div>
-        {error && <p ref={errorRef} role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {error && <p ref={errorRef} role="alert" className="hs-note" data-tone="error">{error}</p>}
       </form>
     </Sheet>
   );

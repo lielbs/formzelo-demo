@@ -9,7 +9,7 @@ import { GlassDock, type DockItem } from './GlassDock';
 import { ButtonLink, cx, ErrorState, IconTile, PageLoader, Spinner, type Hue } from './ui';
 import { useToast } from './Toast';
 import { runtimeConfiguration } from '../production/runtime';
-import { ThemeButton, useStaffTheme } from '../tables/theme';
+import { ThemeButton, useStaffSurface, useStaffTheme } from '../tables/theme';
 import { NavBackProvider, NavBar, NavSlotProvider, parentOf, routeDirection, useLargeTitle, type NavBack, type RouteDirection } from './NavBar';
 import { PullToRefresh } from './PullToRefresh';
 import { InstallCard } from './InstallCard';
@@ -202,6 +202,7 @@ function Sidebar({ onNavigate, pending, access = 'all', drawer }: { onNavigate?:
 
 export function AppLayout() {
   useStaffTheme();
+  useStaffSurface();
   const { ready, bootError, activeOrg } = useRepo();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
