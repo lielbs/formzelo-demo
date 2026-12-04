@@ -137,6 +137,10 @@ if ('@capacitor/push-notifications' in deps) {
   if (!/allowsLandscape \? \[\.portrait, \.landscapeLeft, \.landscapeRight\] : \.portrait/.test(controller)) fail('FormangleViewController does not keep the app in portrait outside the full-screen map');
   if (!controller.includes('registerPluginInstance(FormangleOrientationPlugin())')) fail('FormangleViewController does not register FormangleOrientationPlugin');
   if (!read('src/native/bridge.ts').includes("registerPlugin<FormangleOrientationPlugin>('FormangleOrientation')") || !controller.includes('jsName = "FormangleOrientation"')) fail('the orientation plugin name differs between JavaScript and Swift');
+  // A forced turn (requestGeometryUpdate) leaves the WKWebView half drawn on iOS 26, and WebKit's own
+  // element full screen (Capacitor enables it) opens a separate window with a system banner over the map.
+  if (/requestGeometryUpdate\s*\(/.test(controller.replace(/\/\/.*$/gm, ''))) fail('FormangleViewController forces the turn (requestGeometryUpdate): the WebView goes half black on iOS 26');
+  if (!/!isNative\(\) && root\.requestFullscreen/.test(read('src/tables/host/FloorView.tsx'))) fail('the floor map may call requestFullscreen inside the app: the WebKit full-screen window covers the map with a system banner');
   if (!failures.some((f) => /orientation|sideways|portrait/i.test(f))) note('orientation: portrait app, landscape only for the full-screen floor map');
 }
 

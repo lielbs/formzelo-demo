@@ -26,11 +26,15 @@ class FormangleViewController: CAPBridgeViewController {
     }
 }
 
-/// Lets the floor map's full-screen mode turn sideways, and turns the app back to portrait after.
+/// Lets the floor map's full-screen mode turn sideways when the person turns the phone, and returns
+/// the app to portrait after.
 ///
-/// setLandscape({ allow: true, turn: true })   the map opens full screen: allow landscape and turn now
-/// setLandscape({ allow: true, turn: false })  allow landscape, follow the phone (no forced turn)
-/// setLandscape({ allow: false })              back to portrait only (turns back if sideways)
+/// setLandscape({ allow: true })   the map is full screen: the phone may turn sideways
+/// setLandscape({ allow: false })  back to portrait only (iOS turns the screen back if it is sideways)
+///
+/// The app never forces the turn (requestGeometryUpdate): on iOS 26 a forced turn leaves the WKWebView
+/// half drawn and can break its touch handling. Updating the supported orientations is the system's
+/// own path, the same as an app that simply supports landscape.
 @objc(FormangleOrientationPlugin)
 public class FormangleOrientationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "FormangleOrientationPlugin"
@@ -41,25 +45,15 @@ public class FormangleOrientationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func setLandscape(_ call: CAPPluginCall) {
         let allow = call.getBool("allow") ?? false
-        let turn = call.getBool("turn") ?? false
         DispatchQueue.main.async {
             guard let controller = self.bridge?.viewController as? FormangleViewController else {
                 call.reject("The app's view controller is not available")
                 return
             }
             controller.allowsLandscape = allow
-            let target: UIInterfaceOrientationMask? = !allow ? .portrait : (turn ? .landscape : nil)
             if #available(iOS 16.0, *) {
                 controller.setNeedsUpdateOfSupportedInterfaceOrientations()
-                if let target = target, let scene = controller.view.window?.windowScene {
-                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: target)) { _ in
-                        // Refused (for example while a sheet is presented): the phone's own turn still works.
-                    }
-                }
-            } else if let target = target {
-                // iOS 15: the documented way before geometry requests.
-                let orientation: UIInterfaceOrientation = target == .portrait ? .portrait : .landscapeRight
-                UIDevice.current.setValue(orientation.rawValue, forKey: "orientation")
+            } else {
                 UIViewController.attemptRotationToDeviceOrientation()
             }
             call.resolve()

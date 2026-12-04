@@ -142,7 +142,7 @@ const hexToRgb = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? ''); if (
 const browser = await webkit.launch(WEBKIT);
 const report = [];
 const screens = group === 'forms' ? FORM_SCREENS.map(([n, p]) => [n, p, 'form']) : group === 'landscape' ? LANDSCAPE_SCREENS : APP_SCREENS;
-const phones = group === 'landscape' ? ['15pro-land'] : process.env.PHONES ? process.env.PHONES.split(',') : ['15pro', 'se'];
+const phones = process.env.PHONES ? process.env.PHONES.split(',') : group === 'landscape' ? ['15pro-land'] : ['15pro', 'se'];
 const schemes = process.env.SCHEMES ? process.env.SCHEMES.split(',') : ['light', 'dark'];
 for (const phone of phones) for (const scheme of schemes) for (const [name, path, kind] of screens) {
   if (ONLY && !name.startsWith(ONLY)) continue;

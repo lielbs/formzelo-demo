@@ -1,7 +1,7 @@
-import { ChevronDown, Maximize, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronDown, Maximize, Smartphone, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, cx } from '../../components/ui';
-import { nativeLandscape } from '../../lib/native';
+import { isNative, nativeLandscape } from '../../lib/native';
 import { moveReservation } from '../data/client';
 import type { TablesError } from '../domain/errors';
 import { seatedProgress, TABLE_STATE_HE } from '../domain/status';
@@ -66,8 +66,8 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
 
   useEffect(() => {
     if (!full) return;
-    // In the iOS app the full map turns the phone's screen sideways (FormangleViewController.swift),
-    // and back to portrait when it closes. The map keeps its centre and zoom through the turn.
+    // In the iOS app the full map may turn sideways (FormangleViewController.swift) when the phone is
+    // turned, and the app returns to portrait when it closes. The map keeps its centre and zoom.
     nativeLandscape(true);
     const root = document.documentElement;
     const prev = root.style.overflow;
@@ -80,10 +80,12 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
     window.addEventListener('keydown', onKey);
     wide.addEventListener('change', onWide);
     // Real full screen also hides the browser's bars where the browser allows it (not on iPhone);
-    // everywhere else the overlay alone fills the window.
+    // everywhere else the overlay alone fills the window. Never in the iOS app: the WebView already
+    // fills the screen, and WebKit's own full-screen window there shows a system banner and close
+    // button over the map and goes half black when the phone turns.
     let real = false;
     let gone = false;
-    if (root.requestFullscreen && !document.fullscreenElement) {
+    if (!isNative() && root.requestFullscreen && !document.fullscreenElement) {
       root.requestFullscreen({ navigationUI: 'hide' }).then(() => {
         real = true;
         if (gone) void document.exitFullscreen().catch(() => undefined);
@@ -150,6 +152,12 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
             )}
           </div>
         </div>
+        {/* On a phone held upright: the way to the wide map (hidden once it is sideways, src/tables/host/host.css). */}
+        {full && (
+          <p className="hs-rotate-hint flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium">
+            <Smartphone className="hs-rotate-icon h-4 w-4" aria-hidden /> סובבו את הטלפון למפה רחבה
+          </p>
+        )}
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
         {/* While the whole room shows, one finger scrolls the page (pan-y); zoomed in, it moves the map. */}
         <div ref={boxRef} dir="ltr" className={cx('hs-floor-box relative', full && 'min-h-0 flex-1', zoomed && 'cursor-grab active:cursor-grabbing')}

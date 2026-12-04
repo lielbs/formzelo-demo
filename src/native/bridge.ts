@@ -88,13 +88,13 @@ export async function printHtml(html: string, jobName: string): Promise<boolean>
 /* ── orientation (ios/App/App/FormangleViewController.swift) ──────────────────────────────── */
 
 interface FormangleOrientationPlugin {
-  /** allow: landscape is allowed; turn: turn sideways now. allow false turns back to portrait. */
-  setLandscape(o: { allow: boolean; turn?: boolean }): Promise<void>;
+  /** allow: the phone may turn sideways (the person turns it); false: back to portrait. */
+  setLandscape(o: { allow: boolean }): Promise<void>;
 }
 const FormangleOrientation = registerPlugin<FormangleOrientationPlugin>('FormangleOrientation');
 
-export function setLandscape(allow: boolean, turn = false): Promise<void> {
-  return FormangleOrientation.setLandscape({ allow, turn });
+export function setLandscape(allow: boolean): Promise<void> {
+  return FormangleOrientation.setLandscape({ allow });
 }
 
 /* ── status bar ───────────────────────────────────────────────────────────────────────────── */

@@ -15,9 +15,9 @@
   --hs-on-accent: #ffffff;
   --hs-page: rgb(var(--fz-cloud));
   --hs-attention: #b42318;
-  --hs-upcoming: #56677d;
-  --hs-arrived: #c2410c;
-  --hs-seated: #2f7263;
+  --hs-upcoming: #0063cc;
+  --hs-arrived: #9a5b00;
+  --hs-seated: #167834;
   --hs-done: #94a3b8;
   --hs-scrim: rgb(15 20 27 / 0.45);
 }
@@ -33,9 +33,9 @@ html.fz-dark .fz-tables {
   --hs-on-accent: #1a0f0a;
   --hs-page: rgb(14 15 18);
   --hs-attention: #ff8f80;
-  --hs-upcoming: #a9bdd2;
-  --hs-arrived: #f6a57f;
-  --hs-seated: #5fbfa6;
+  --hs-upcoming: #64b5ff;
+  --hs-arrived: #ffc857;
+  --hs-seated: #4ade80;
   --hs-done: #64748b;
   --hs-scrim: rgb(0 0 0 / 0.6);
 }
@@ -330,12 +330,20 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
     flex-direction: column; align-items: stretch; justify-content: flex-start;
     width: 9.5rem; overflow-y: auto;
   }
-  .hs-map-full > .hs-map-tools > * { width: 100%; max-width: none; }
+  /* flex: none: in a column the area picker's flex-1 would stretch it down the whole rail. */
+  .hs-map-full > .hs-map-tools > * { width: 100%; max-width: none; flex: none; }
   .hs-map-full .hs-map-zoom { margin-inline-start: 0; justify-content: center; }
   .hs-map-full > .hs-floor-box { grid-column: 2; grid-row: 1; min-height: 0; height: auto; }
   .hs-map-full > [role="alert"] { grid-column: 2; grid-row: 1; align-self: start; z-index: 1; }
   .hs-map-full > .hs-map-legend { grid-column: 2; grid-row: 2; }
   .hs-map-full > .hs-map-legend .hs-muted { display: none; }
+}
+/* "Turn the phone": only on a touch phone held upright; gone once it is sideways or on a large screen. */
+.hs-rotate-hint { display: none; background: rgb(var(--fz-h-blue) / 0.12); color: rgb(var(--fz-h-blue-ink)); }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 767px) { .hs-rotate-hint { display: flex; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hs-rotate-icon { animation: hs-rotate 2.6s ease-in-out infinite; }
+  @keyframes hs-rotate { 0%, 55%, 100% { transform: rotate(0); } 70%, 90% { transform: rotate(-90deg); } }
 }
 .hs-map-scale {
   position: absolute; inset-block-end: 8px; inset-inline-start: 8px; pointer-events: none;
