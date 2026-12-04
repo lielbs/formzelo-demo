@@ -55,10 +55,12 @@ export function DevicePreview({ device, height = 720, children }: { device: Devi
   const inner = WIDTH[device];
   // While the panel is hidden (mobile tab switch) its width is 0; keep a sane scale.
   const scale = avail > 0 ? Math.min(1, avail / inner) : 1;
+  // Already on a phone: the form fills a plain rounded sheet, no phone drawn inside the phone.
+  const bare = device === 'mobile' && avail > 0 && avail <= 440;
   return (
     <div ref={outer} className="w-full">
       <div
-        className={cx('mx-auto overflow-hidden border border-cloud-300 bg-white shadow-card', device === 'mobile' ? 'rounded-[28px]' : 'rounded-xl')}
+        className={cx('mx-auto overflow-hidden bg-white', bare ? 'rounded-2xl' : cx('border border-cloud-300 shadow-card', device === 'mobile' ? 'rounded-[28px]' : 'rounded-xl'))}
         style={{ width: inner * scale, height }}
       >
         <div
@@ -69,9 +71,9 @@ export function DevicePreview({ device, height = 720, children }: { device: Devi
           {children}
         </div>
       </div>
-      <p className="mt-1.5 text-center text-[11px] text-ink-soft">
+      {!bare && <p className="mt-1.5 text-center text-[11px] text-ink-soft">
         {device === 'mobile' ? 'רוחב טלפון 390px' : `רוחב ${device === 'tablet' ? 'טאבלט 768px' : 'מחשב 1280px'}${scale < 1 ? ` · מוקטן ל-${Math.round(scale * 100)}%` : ''}`}
-      </p>
+      </p>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { AlertTriangle, Armchair, Info, MessageSquareText, NotebookPen, Repeat2, Users } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Button, cx } from '../../components/ui';
 import { decidePending, transition } from '../data/client';
 import type { TablesError } from '../domain/errors';
@@ -7,6 +7,8 @@ import { isDone } from '../domain/shiftList';
 import { ACTION_HE, bucketOf, doorWait, DOOR_WAIT_WARN_MINUTES, hmText, isLate, nextAction, seatedProgress } from '../domain/status';
 import type { ShiftReservation } from '../domain/types';
 import { StatusChip } from '../ui';
+import { OptimisticShift } from './optimistic';
+import { haptic } from '../../lib/native';
 
 const duration = (r: ShiftReservation) => {
   const m = Math.max(0, Math.round((new Date(r.endsAt).getTime() - new Date(r.startsAt).getTime()) / 60_000));
@@ -30,6 +32,7 @@ export function ReservationRow({ r, now, labels, selected, canAct, next = false,
   onSelect: () => void; onDone: (message: string) => void; onAssign: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const showNow = useContext(OptimisticShift);
   const [err, setErr] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
   const lastStatus = useRef(r.status);
@@ -50,13 +53,18 @@ export function ReservationRow({ r, now, labels, selected, canAct, next = false,
   async function run() {
     if (!action) return;
     if (action === 'assign') { onAssign(); return; }
-    setBusy(true);
+    const move = action === 'approve' ? null : action === 'seat' ? 'seat' : action === 'complete' ? 'complete' : 'arrive';
+    // Arrive / seat / finish show at once (./optimistic.ts); approval waits for the server.
+    const revert = move ? showNow(r, move) : undefined;
+    if (!revert) setBusy(true);
     setErr(null);
     try {
-      if (action === 'approve') await decidePending(r.id, 'approve', r.lockVersion);
-      else await transition(r.id, action === 'seat' ? 'seat' : action === 'complete' ? 'complete' : 'arrive', r.lockVersion);
+      if (!move) await decidePending(r.id, 'approve', r.lockVersion);
+      else await transition(r.id, move, r.lockVersion);
       onDone(`${r.guestName}: ${ACTION_HE[action]} — בוצע`);
     } catch (e) {
+      revert?.();
+      if (revert) haptic('error');
       const te = e as TablesError;
       setErr(te.message);
       if (te.isConflict || te.code === 'invalid_transition') onDone('');
@@ -103,7 +111,7 @@ export function ReservationRow({ r, now, labels, selected, canAct, next = false,
       </button>
       <span className="hs-row-action">
         {action && canAct && (
-          <Button size="md" variant={action === 'approve' ? 'primary' : 'secondary'} loading={busy} onClick={run}
+          <Button size="md" variant={action === 'approve' ? 'primary' : 'tinted'} loading={busy} onClick={run}
             aria-label={`${ACTION_HE[action]} — ${r.guestName}`} className="h-11 min-w-[5.5rem] px-3.5">
             {ACTION_HE[action]}
           </Button>

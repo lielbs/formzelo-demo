@@ -123,7 +123,7 @@ button, a, summary, [role="button"], [role="radio"], [role="tab"], [role="menuit
 }
 html.fz-dark {
   /* Dense enough that labels stay readable over a light preview scrolling underneath. */
-  --fz-glass-bg: rgb(26 32 42 / 0.74);
+  --fz-glass-bg: rgb(28 28 30 / 0.74);
   --fz-glass-edge: rgb(255 255 255 / 0.14);
   --fz-glass-line: rgb(255 255 255 / 0.08);
   --fz-glass-shadow: 0 12px 34px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
@@ -311,24 +311,30 @@ html.fz-dark .fz-chip { background: rgb(var(--fz-hue) / 0.2); }
 
 /* The app's backdrop: a soft wash of the brand's warmth and a cool blue at the top of every screen, so
  * the glass bars have colour to blur and the screens are not flat grey. Scrolls away with the page. */
-.fz-app { position: relative; isolation: isolate; }
-.fz-app::before {
-  content: ''; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(70% 60% at 88% 0%, rgb(var(--fz-h-orange) / 0.16), transparent 72%),
-    radial-gradient(65% 55% at 8% 6%, rgb(var(--fz-h-blue) / 0.11), transparent 70%),
-    radial-gradient(60% 40% at 50% 0%, rgb(var(--fz-h-pink) / 0.06), transparent 70%);
-}
-html.fz-dark .fz-app::before {
-  background:
-    radial-gradient(70% 60% at 88% 0%, rgb(var(--fz-h-orange) / 0.2), transparent 72%),
-    radial-gradient(65% 55% at 8% 6%, rgb(var(--fz-h-indigo) / 0.2), transparent 70%),
-    radial-gradient(60% 40% at 50% 0%, rgb(var(--fz-h-pink) / 0.08), transparent 70%);
-}
 /* People who turned on Reduce Transparency get solid bars. */
 @media (prefers-reduced-transparency: reduce) {
   .fz-glass { background: rgb(var(--fz-surface, 255 255 255)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+
+/* iOS buttons. Secondary is the system "gray" button: a quiet fill, no stroke. Tinted is the
+ * next step on a row (seat, arrived, finish): the accent at low strength, its text at AA. */
+.fz-btn-gray { background-color: rgb(var(--fz-ink) / 0.06); }
+.fz-btn-gray:hover { background-color: rgb(var(--fz-ink) / 0.1); }
+html.fz-dark .fz-btn-gray { background-color: rgb(255 255 255 / 0.1); }
+html.fz-dark .fz-btn-gray:hover { background-color: rgb(255 255 255 / 0.14); }
+.fz-btn-tinted { background-color: rgb(var(--fz-h-orange) / 0.14); color: rgb(166 67 31); }
+.fz-btn-tinted:hover { background-color: rgb(var(--fz-h-orange) / 0.2); }
+html.fz-dark .fz-btn-tinted { background-color: rgb(var(--fz-h-orange) / 0.2); color: rgb(var(--fz-h-orange-ink)); }
+/* Surfaces sit on the grouped page by contrast alone, as on iOS: no frame around each card. */
+:is(.fz-app, .fz-tables) .fz-ui-card:not(:is(.fz, .fz-light, .fz-phone-frame) *) { box-shadow: none; }
+
+/* A toggle that is on (the builder's pick mode): tinted, not a solid block. */
+.fz-tool-on { background: rgb(var(--fz-h-orange) / 0.14); color: rgb(var(--fz-h-orange-ink)); }
+
+/* A row that scrolls sideways scrolls only sideways, with iOS momentum: with overflow-x set, the
+ * browser makes overflow-y scrollable too, and one pixel of overhang (an underline, a focus ring)
+ * let a finger drag the whole row up and down. The swipe also stays in the row (no page bounce). */
+.overflow-x-auto:not([class*="overflow-y-"]) { overflow-y: hidden; overscroll-behavior-x: contain; }
 
 /* ---------- Motion across the app: screen changes and list entry ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -633,6 +639,15 @@ html { overscroll-behavior-x: none; }
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* A root screen (a tab: no back button, no actions) has nothing for the bar's row while its large
+ * title shows, so the row takes no room: the title starts right under the status bar, and the row
+ * shows over the content (glass, with the small title) once the title has scrolled under it. The
+ * status bar strip stays solid so nothing scrolls under the clock. */
+.fz-navbar[data-root]:not(:has(.fz-navslot:not(:empty))) { margin-bottom: -52px; }
+.fz-navbar[data-root]:not([data-collapsed]):not(:has(.fz-navslot:not(:empty))) {
+  pointer-events: none;
+  background: linear-gradient(rgb(var(--fz-cloud)) var(--fz-safe-top), transparent var(--fz-safe-top));
+}
 .fz-navtitle { opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease; }
 .fz-navbar[data-collapsed] .fz-navtitle { opacity: 1; transform: none; }
 /* With trailing actions (an editor's "פרסום"), the title takes the room between both ends. */
@@ -740,3 +755,185 @@ html.fz-dark input.fz-switch:checked { background: #e2733f; }
 .fz-ptr-spin { animation: fz-ptr-spin 0.8s steps(8) infinite; }
 @keyframes fz-ptr-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fz-ptr-spin { animation-duration: 2.4s; } }
+
+/* =====================================================================================
+ * Liquid Glass (2026-12): the floating layer (tab bar, bar buttons, sheets) is clear glass that
+ * catches light at its rim, as on iOS 26. Content stays solid. WebKit cannot bend what is behind
+ * the glass, so the lens is suggested by light: a sheen across the surface, a bright rim where the
+ * light falls and a softer one opposite it.
+ * ===================================================================================== */
+:root {
+  --fz-glass-bg: rgb(250 250 252 / 0.66);
+  --fz-glass-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1) 40%, rgb(255 255 255 / 0) 62%, rgb(255 255 255 / 0.22));
+  --fz-glass-rim: inset 1px 1.5px 0 -0.5px rgb(255 255 255 / 0.95), inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(0 0 0 / 0.06), inset 0 0 12px rgb(255 255 255 / 0.3);
+  --fz-glass-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.06);
+  --fz-glass-blur: blur(22px) saturate(180%);
+  --fz-dock-glow: rgb(0 0 0 / 0.06);
+  --fz-dock-on: rgb(var(--fz-ink));
+  --fz-dock-accent: rgb(var(--fz-ink));
+  --fz-dock-ink: rgb(var(--fz-ink) / 0.55);
+}
+html.fz-dark {
+  --fz-glass-bg: rgb(28 28 30 / 0.7);
+  --fz-glass-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02) 40%, rgb(255 255 255 / 0) 62%, rgb(255 255 255 / 0.05));
+  --fz-glass-rim: inset 1px 1.5px 0 -0.5px rgb(255 255 255 / 0.36), inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  --fz-glass-shadow: 0 12px 30px -8px rgb(0 0 0 / 0.7), 0 1px 4px rgb(0 0 0 / 0.4);
+  --fz-glass-blur: blur(22px) saturate(160%);
+  --fz-dock-glow: rgb(255 255 255 / 0.12);
+  --fz-dock-on: #ffffff;
+  --fz-dock-accent: #ffffff;
+  --fz-dock-ink: rgb(235 235 245 / 0.6);
+}
+.fz-glass {
+  background: var(--fz-glass-sheen), var(--fz-glass-bg);
+  -webkit-backdrop-filter: var(--fz-glass-blur);
+  backdrop-filter: var(--fz-glass-blur);
+  border: 0;
+  box-shadow: var(--fz-glass-rim), var(--fz-glass-shadow);
+}
+/* The tab bar sits over busy lists all day: denser, so its labels stay clear even where a WebView
+ * draws the glass without its blur. */
+.fz-dock { --fz-glass-bg: rgb(250 250 252 / 0.84); }
+html.fz-dark .fz-dock { --fz-glass-bg: rgb(28 28 30 / 0.86); }
+
+/* Tab bar: the current tab sits in a drop of glass; dragging a finger lifts it into a clear lens.
+ * Scrolling down tucks the bar into a small capsule with the current tab (iOS 26); up brings it back. */
+.fz-dock-items {
+  height: 62px; padding: 4px; max-width: 560px;
+  transition: max-width 0.45s cubic-bezier(0.32, 0.72, 0, 1), height 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Calm motion: the lens glides with a small settle, and the chosen icon does not jump (iOS's don't). */
+.fz-dock-glow { transition: transform 0.4s cubic-bezier(0.3, 1.15, 0.5, 1), opacity 0.2s ease; }
+.fz-dock-item[aria-checked="true"] .fz-dock-icon, .fz-dock-item[data-on] .fz-dock-icon { transform: none; animation: none; }
+.fz-dock { animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1); }
+.fz-dock-glow { inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / var(--fz-dock-n, 3)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+html.fz-dark .fz-dock-glow { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14); }
+.fz-dock-items[data-dragging] .fz-dock-glow {
+  background: var(--fz-glass-sheen), rgb(255 255 255 / 0.18);
+  box-shadow: var(--fz-glass-rim), 0 6px 18px -6px rgb(0 0 0 / 0.3);
+}
+.fz-dock-item {
+  font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+  transition: color 0.2s ease, flex-grow 0.45s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease;
+}
+.fz-dock-item > span:not(.fz-dock-badge) { max-height: 16px; transition: opacity 0.2s ease, max-height 0.3s ease; }
+.fz-dock-action { height: 62px; width: 62px; transition: height 0.45s cubic-bezier(0.32, 0.72, 0, 1), width 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
+.fz-dock[data-mini] .fz-dock-items { max-width: 52px; height: 52px; }
+/* Tucked tabs are hidden for real (not focusable, not read by VoiceOver, never a sliver of a target)
+ * while the capsule shrinks around the current one; opening the bar fades them back in. */
+.fz-dock[data-mini] .fz-dock-item:not([data-on]) { flex-grow: 0.0001; opacity: 0; pointer-events: none; overflow: hidden; visibility: hidden; }
+.fz-dock[data-mini] .fz-dock-item > span:not(.fz-dock-badge) { opacity: 0; max-height: 0; }
+.fz-dock[data-mini] .fz-dock-glow { opacity: 0 !important; }
+.fz-dock[data-mini] .fz-dock-action { height: 52px; width: 52px; margin-inline-start: auto; }
+
+/* Navigation bar: no bar. Content fades into a soft blur at the top edge, and the back button and
+ * the screen's actions float in their own glass. */
+@media (max-width: 1023px) {
+  .fz-navbar, .fz-navbar:not([data-collapsed]) {
+    background: linear-gradient(rgb(var(--fz-cloud) / 0.94) var(--fz-safe-top), rgb(var(--fz-cloud) / 0.72) calc(var(--fz-safe-top) + 30px), rgb(var(--fz-cloud) / 0));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+    box-shadow: none;
+  }
+  /* A root screen keeps a solid status strip until its large title has scrolled away. */
+  .fz-navbar[data-root]:not([data-collapsed]):not(:has(.fz-navslot:not(:empty))) {
+    background: linear-gradient(rgb(var(--fz-cloud)) var(--fz-safe-top), transparent var(--fz-safe-top));
+    -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none;
+  }
+  .fz-navback {
+    width: 44px; height: 44px; max-width: none; justify-content: center; margin-inline-start: 6px; padding: 0;
+    border-radius: 999px; color: rgb(var(--fz-ink));
+    background: var(--fz-glass-sheen), var(--fz-glass-bg);
+    -webkit-backdrop-filter: var(--fz-glass-blur); backdrop-filter: var(--fz-glass-blur);
+    box-shadow: var(--fz-glass-rim), var(--fz-glass-shadow);
+  }
+  html.fz-dark .fz-navback { color: #f2f2f7; }
+  .fz-navback > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fz-navback > svg { width: 26px; height: 26px; margin-inline-start: 2px; }
+  .fz-navslot:not(:empty) {
+    margin-inline-end: 6px; padding: 4px; gap: 4px; border-radius: 999px;
+    background: var(--fz-glass-sheen), var(--fz-glass-bg);
+    -webkit-backdrop-filter: var(--fz-glass-blur); backdrop-filter: var(--fz-glass-blur);
+    box-shadow: var(--fz-glass-rim), var(--fz-glass-shadow);
+  }
+}
+
+/* =====================================================================================
+ * Premium, monochrome (2026-12): black, white and the iOS greys carry the app; colour is kept for
+ * meaning in small doses (a dot, an icon, a word). No colour tiles, no gloss, no coloured shadows.
+ * ===================================================================================== */
+/* Buttons are flat capsules. The main action is ink (white in dark mode); the rest are grey. */
+:is(.fz-app, .fz-tables) .fz-ui-btn { border-radius: 999px; letter-spacing: -0.01em; }
+:is(.fz-app, .fz-tables) .fz-ui-btn:is(.bg-orange-700, .fz-btn-success, .bg-midnight) {
+  background: rgb(var(--fz-ink)); color: #fff; box-shadow: none;
+}
+:is(.fz-app, .fz-tables) .fz-ui-btn:is(.bg-orange-700, .fz-btn-success, .bg-midnight):hover { background: rgb(var(--fz-ink) / 0.86); }
+html.fz-dark :is(.fz-app, .fz-tables) .fz-ui-btn:is(.bg-orange-700, .fz-btn-success, .bg-midnight) { background: #f5f5f7; color: #000; }
+:is(.fz-app, .fz-tables) .fz-ui-btn.fz-btn-tinted { background: rgb(var(--fz-ink) / 0.07); color: rgb(var(--fz-ink)); }
+html.fz-dark :is(.fz-app, .fz-tables) .fz-ui-btn.fz-btn-tinted { background: rgb(255 255 255 / 0.12); color: #f5f5f7; }
+:is(.fz-app, .fz-tables) .fz-ui-btn.bg-white.text-red-700 { background: rgb(var(--fz-ink) / 0.06); box-shadow: none; }
+html.fz-dark :is(.fz-app, .fz-tables) .fz-ui-btn.bg-white.text-red-700 { background: rgb(255 255 255 / 0.08); color: #ff8b8b; }
+:is(.fz-app, .fz-tables) .fz-ui-btn:active { opacity: 0.86; }
+/* Icons: thin, grey line glyphs with no coloured square behind them. */
+:is(.fz-app, .fz-tables, .fz-dock) svg.lucide { stroke-width: 1.7; }
+:is(.fz-app, .fz-tables) .fz-tile:not(:is(.fz, .fz-light, .fz-phone-frame) *) {
+  background: none; box-shadow: none; color: rgb(var(--fz-ink) / 0.5); width: 24px; height: 24px;
+}
+:is(.fz-app, .fz-tables) .fz-tile[data-size="lg"] { width: 32px; height: 32px; }
+:is(.fz-app, .fz-tables) .fz-tile > svg { width: 22px; height: 22px; }
+:is(.fz-app, .fz-tables) .fz-tile[data-size="lg"] > svg { width: 26px; height: 26px; }
+html.fz-dark :is(.fz-app, .fz-tables) .fz-tile { color: rgb(235 235 245 / 0.55); }
+
+/* Status: a grey pill; the meaning is in its icon or dot only. */
+.fz-chip { background: rgb(var(--fz-ink) / 0.055); color: rgb(var(--fz-ink) / 0.85); font-weight: 500; }
+.fz-chip > svg { color: rgb(var(--fz-hue-ink)); }
+.fz-chip:not(:has(svg))::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: rgb(var(--fz-hue)); }
+html.fz-dark .fz-chip { background: rgb(255 255 255 / 0.08); color: rgb(235 235 245 / 0.85); }
+html.fz-dark .fz-chip > svg { color: rgb(var(--fz-hue)); }
+.fz-pending-row { background: rgb(var(--fz-ink) / 0.035); box-shadow: inset 2px 0 0 rgb(var(--fz-hue)); }
+[dir="rtl"] .fz-pending-row { box-shadow: inset -2px 0 0 rgb(var(--fz-hue)); }
+html.fz-dark .fz-pending-row { background: rgb(255 255 255 / 0.05); }
+
+/* Counts on the tab bar are iOS badges: system red, white figures. */
+.fz-dock-badge { background: rgb(255 59 48); color: #fff; }
+
+/* Type: Apple's tight display headings. */
+:is(.fz-app, .fz-tables) h1 { letter-spacing: -0.025em; }
+:is(.fz-app, .fz-tables) h2 { letter-spacing: -0.015em; }
+
+/* The bars in dark mode have no hairline under them. */
+@media (max-width: 1023px) { html.fz-dark .fz-navbar { box-shadow: none; } }
+
+/* Segmented controls: a capsule track with a raised glass thumb. */
+.fz-seg { border-radius: 999px; padding: 3px; background: rgb(var(--fz-ink) / 0.07); }
+.fz-seg-btn { border-radius: 999px; }
+.fz-seg-btn:is([aria-selected="true"], [aria-checked="true"]) {
+  background: linear-gradient(rgb(255 255 255), rgb(255 255 255 / 0.92));
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255), 0 0 0 0.5px rgb(0 0 0 / 0.04), 0 3px 8px -2px rgb(0 0 0 / 0.14);
+}
+html.fz-dark .fz-seg { background: rgb(118 118 128 / 0.24); }
+html.fz-dark .fz-seg-btn:is([aria-selected="true"], [aria-checked="true"]) {
+  background: linear-gradient(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.14)); color: #fff;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.35), 0 3px 8px -2px rgb(0 0 0 / 0.5);
+}
+
+/* Shift state tabs: capsules instead of an underline. */
+.fz-tables .hs-tabs { border-bottom: 0; gap: 6px; padding-block: 2px 8px; }
+.fz-tables .hs-tab { min-height: 40px; padding-inline: 14px; border-radius: 999px; background: rgb(var(--fz-ink) / 0.06); }
+.fz-tables .hs-tab[aria-pressed="true"] { background: var(--hs-ink); color: var(--hs-surface); }
+.fz-tables .hs-tab[aria-pressed="true"]::after { display: none; }
+html.fz-dark .fz-tables .hs-tab:not([aria-pressed="true"]) { background: rgb(255 255 255 / 0.09); }
+
+/* Content: iOS 26's rounder grouped cards; sheets float with the screen's corner radius. */
+:is(.fz-app, .fz-tables) .fz-ui-card:not(:is(.fz, .fz-light, .fz-phone-frame) *) { border-radius: 22px; }
+.fz-sheet-group, .fz-sheet-cancel { border-radius: 28px; }
+@media (max-width: 639px) { .fz-modal-sheet { border-radius: 32px 32px 0 0; } }
+
+@media (prefers-reduced-transparency: reduce) {
+  .fz-navback, .fz-navslot:not(:empty) { background: rgb(var(--fz-surface, 255 255 255)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fz-dock-items, .fz-dock-item, .fz-dock-action { transition: none; }
+}

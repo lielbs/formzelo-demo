@@ -27,6 +27,8 @@ import { REMINDERS_LIVE } from '../features';
 import { ReservationRow } from './ReservationRow';
 import { ActiveFilters, AddChooser, ShiftDock, ShiftSummaryBar } from './ShiftControls';
 import { WaitlistView } from './WaitlistView';
+import { OPTIMISTIC_NEXT, OptimisticShift, settled, withOptimistic, type Optimistic, type ShowNow } from './optimistic';
+import { haptic } from '../../lib/native';
 
 export type View = 'list' | 'floor' | 'waitlist';
 
@@ -53,7 +55,22 @@ export function HostShift() {
   const [tz, setTz] = useState('Asia/Jerusalem');
   const date = params.get('date') ?? '';
   const effectiveDate = date || dateInTz(now, tz);
-  const { shift, error, connection, lastSync, refetch, stale } = useShiftSync(venueId, effectiveDate);
+  const { shift: synced, error, connection, lastSync, refetch, stale } = useShiftSync(venueId, effectiveDate);
+  // Arrive / seat / finish show at once; the server confirms behind them (./optimistic.ts).
+  const [pending, setPending] = useState<ReadonlyMap<string, Optimistic>>(() => new Map());
+  const shift = useMemo(() => (synced ? withOptimistic(synced, pending) : synced), [synced, pending]);
+  useEffect(() => {
+    if (!synced) return;
+    const gone = settled(synced, pending);
+    if (gone.length) setPending((m) => { const n = new Map(m); gone.forEach((id) => n.delete(id)); return n; });
+  }, [synced, pending]);
+  const showNow = useCallback<ShowNow>((r, action) => {
+    const status = OPTIMISTIC_NEXT[action];
+    if (!status) return undefined;
+    setPending((m) => new Map(m).set(r.id, { status, lockVersion: r.lockVersion, at: new Date().toISOString() }));
+    haptic('success');
+    return () => setPending((m) => { const n = new Map(m); n.delete(r.id); return n; });
+  }, []);
   const [view, setView] = useState<View>(() => (params.get('view') as View) || 'list');
   const headRef = useRef<HTMLElement>(null);
   const [service, setService] = useState<string>('all');
@@ -189,6 +206,7 @@ export function HostShift() {
   let order = 0;
 
   return (
+    <OptimisticShift.Provider value={showNow}>
     <div className="tb-page flex min-h-screen flex-col bg-[var(--hs-page)]" dir="rtl">
       <a href="#shift-main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">דילוג לרשימת המשמרת</a>
       {/* Installed app: pull the list down to refresh (the floor map keeps its own drag). */}
@@ -304,7 +322,7 @@ export function HostShift() {
             <div className={split ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4' : undefined}>
             {showList && <div className="min-w-0">
             {canAct && unassigned > 0 && (
-              <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--hs-line)] bg-[var(--hs-surface)] px-3 py-2 text-sm">
+              <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[14px] bg-[var(--hs-surface)] px-3.5 py-2.5 text-sm">
                 <span>{unassigned === 1 ? 'הזמנה אחת עוד בלי שולחן' : `${unassigned} הזמנות עוד בלי שולחן`}</span>
                 <Button size="sm" variant="secondary" onClick={() => setAutoAssign(true)} className="ms-auto h-10">שיבוץ אוטומטי</Button>
               </div>
@@ -397,5 +415,6 @@ export function HostShift() {
       {quickAdd && <QuickAdd mode={quickAdd} shift={shift} states={tableStates} onClose={() => setQuickAdd(null)} onDone={(m) => { setQuickAdd(null); done(m); }} />}
       <div aria-live="polite" className="sr-only">{announce}</div>
     </div>
+    </OptimisticShift.Provider>
   );
 }

@@ -1,5 +1,5 @@
 import { Ban, CalendarClock, CheckCircle2, Footprints, LogIn, MessageCircle, Minus, Phone, Plus, Sparkles, Undo2, UserX, Wrench, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, cx, Textarea } from '../../components/ui';
 import { addNote, decidePending, reservationDetail, setTableState, staffAvailability, transition, updateReservation, type ReservationDetail, type TransitionAction } from '../data/client';
 import type { TablesError } from '../domain/errors';
@@ -11,6 +11,8 @@ import type { Shift, ShiftReservation, TableLiveState } from '../domain/types';
 import { Ltr, StatusChip } from '../ui';
 import { CustomAnswers } from './CustomAnswers';
 import { TableBook, type TableBookMode } from './TableBook';
+import { OptimisticShift } from './optimistic';
+import { haptic } from '../../lib/native';
 
 export type Selection = { kind: 'reservation'; id: string } | { kind: 'table'; id: string } | null;
 type States = Map<string, { state: TableLiveState; current?: ShiftReservation; next?: ShiftReservation }>;
@@ -85,6 +87,7 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
   r: ShiftReservation; shift: Shift; now: Date; canAct: boolean; onDone: (m: string) => void; onAssign: (r: ShiftReservation) => void;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const showNow = useContext(OptimisticShift);
   const [error, setError] = useState<{ text: string; conflict: boolean } | null>(null);
   const [detail, setDetail] = useState<ReservationDetail | null>(null);
   const [note, setNote] = useState('');
@@ -101,8 +104,9 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
   }, [r.id, r.lockVersion, r.notesCount]);
   useEffect(() => { setError(null); setConfirm(null); setReason(''); }, [r.id]);
 
-  async function act(key: string, fn: () => Promise<unknown>, message: string) {
-    setBusy(key);
+  /** `revert`: the action already shows (optimistic.ts); no spinner, and it is taken back on a refusal. */
+  async function act(key: string, fn: () => Promise<unknown>, message: string, revert?: () => void) {
+    if (!revert) setBusy(key);
     setError(null);
     try {
       await fn();
@@ -110,6 +114,8 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
       setReason('');
       onDone(message);
     } catch (e) {
+      revert?.();
+      if (revert) haptic('error');
       const te = e as TablesError;
       setError({ text: te.message, conflict: te.isConflict });
       if (te.isConflict || te.code === 'invalid_transition') onDone('');
@@ -117,7 +123,10 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
       setBusy(null);
     }
   }
-  const t = (a: TransitionAction, msg: string) => act(a, () => transition(r.id, a, r.lockVersion, reason || undefined), `${r.guestName}: ${msg}`);
+  const t = (a: TransitionAction, msg: string) => {
+    const revert = showNow(r, a);
+    return act(a, () => transition(r.id, a, r.lockVersion, reason || undefined), `${r.guestName}: ${msg}`, revert);
+  };
   const startsPassed = now.getTime() >= new Date(r.startsAt).getTime();
 
   const tz = shift.venue.timezone;

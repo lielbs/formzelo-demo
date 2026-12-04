@@ -16,13 +16,14 @@ import { useSheetDrag, type Detent } from '../lib/useSheetDrag';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark' | 'success';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark' | 'success' | 'tinted';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-orange-700 text-white hover:bg-orange-800 shadow-sm',
   dark: 'bg-midnight text-white hover:bg-midnight-700 shadow-sm',
-  secondary: 'bg-white text-ink shadow-[0_0_0_1px_rgba(24,33,45,0.12)] hover:bg-cloud-100 hover:shadow-[0_0_0_1px_rgba(24,33,45,0.22)]',
+  secondary: 'fz-btn-gray text-ink',
+  tinted: 'fz-btn-tinted',
   ghost: 'text-ink-muted hover:text-ink hover:bg-ink/[0.05]',
   danger: 'bg-white text-red-700 shadow-[0_0_0_1px_rgba(185,28,28,0.25)] hover:bg-red-50',
   // Confirming something (approve, seat, done): green, the colour of "ready" everywhere in the app.
@@ -40,7 +41,7 @@ export const buttonClass = (variant: Variant = 'primary', size: Size = 'md', ext
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2',
     'disabled:opacity-50 disabled:pointer-events-none',
     // Finger-sized on touch screens (44 px, Apple/WCAG target size); compact with a mouse.
-    'fz-tap',
+    'fz-tap fz-ui-btn',
     variants[variant],
     sizes[size],
     extra,
@@ -226,11 +227,11 @@ export function EmptyState({ icon, title, children, action, hue = 'gray' }: { ic
 
 export function PageHeader({ title, description, actions, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
+        {eyebrow && <div className="mb-1">{eyebrow}</div>}
         <h1 className="text-[34px] font-bold leading-[41px] tracking-[var(--fz-tracking-title)] text-ink [overflow-wrap:break-word] [text-wrap:balance] sm:leading-[1.1]">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted [text-wrap:pretty]">{description}</p>}
+        {description && <p className="mt-0.5 max-w-2xl text-[15px] leading-snug text-ink-muted [text-wrap:pretty] sm:mt-2 sm:leading-relaxed">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

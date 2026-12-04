@@ -25,9 +25,9 @@ import { ActionSheetHost, ConfirmHost } from './components/Confirm';
 import { RepoProvider } from './data/store';
 import { framedByOtherOrigin, isFrameProtectedPath, routePath } from './lib/frameGuard';
 import { BASE_PATH } from './lib/links';
-import { installPressFeedback } from './lib/press';
+import { installPressFeedback, installTapHaptics } from './lib/press';
 import { installErrorReporting } from './lib/errorReport';
-import { startNative } from './lib/native';
+import { haptic, isNative, startNative } from './lib/native';
 
 // Reopen a deep link that the site-wide 404 page sent here (see public/site-fallback.js): the demo
 // at the root takes non-/live paths; the production app at /live/ takes its own.
@@ -43,6 +43,8 @@ try {
 }
 
 installPressFeedback();
+// The iOS app only: a Taptic tap under every control a finger lifts off (src/lib/press.ts).
+if (isNative()) installTapHaptics(haptic);
 installErrorReporting();
 // The iOS app only: links to Safari, refresh when the app comes back (src/lib/native.ts).
 startNative();
