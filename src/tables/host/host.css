@@ -374,7 +374,9 @@ html.fz-dark .fz-topbar { box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.1); }
 .hs-select option { color: #1e2935; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hs-row { animation: hs-item-in 0.2s ease-out both; }
+  /* "backwards", not "both": a row that keeps its finished transform stays on its own layer, and the
+   * tab bar's glass then shows it sharp instead of blurring it. */
+  .hs-row { animation: hs-item-in 0.2s ease-out backwards; }
 }
 
 /* Tabs row: the state tabs scroll; search and filter stay at its end. */

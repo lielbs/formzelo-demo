@@ -1,11 +1,34 @@
 import type { LucideIcon } from 'lucide-react';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { haptic, isNative } from '../lib/native';
 import { cx } from './ui';
 
 /** The tick as a finger crosses tabs: the Taptic Engine in the iOS app, vibration where the web has it. */
 const tick = () => (isNative() ? haptic('selection') : navigator.vibrate?.(6));
+
+/**
+ * iOS 26 tab bar behaviour: scrolling down past the top tucks the bar into a small capsule, scrolling
+ * up (or a tap on it) brings it back. Small movements are ignored so a resting finger does not flicker it.
+ */
+function useMiniOnScroll(enabled: boolean) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - last;
+      if (y < 80) { setOn(false); last = y; return; }
+      if (Math.abs(dy) < 12) return;
+      setOn(dy > 0);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [enabled]);
+  return { on: enabled && on, expand: () => setOn(false) };
+}
 
 export interface DockItem {
   key: string;
@@ -46,6 +69,7 @@ export function GlassDock({ label, items, active, mode, onChoose, action, hideFr
   const box = useRef<HTMLDivElement>(null);
   const press = useRef<{ id: number; x: number; dragging: boolean } | null>(null);
   const [drag, setDrag] = useState<{ x: number; hot: number } | null>(null);
+  const mini = useMiniOnScroll(mode === 'nav');
   const n = items.length;
 
   /** Finger position along the capsule, from its start edge (the right one in Hebrew). */
@@ -78,7 +102,11 @@ export function GlassDock({ label, items, active, mode, onChoose, action, hideFr
   const actionCls = 'fz-glass fz-dock-action';
 
   return (
-    <nav aria-label={label} className={cx('fz-dock', hideFrom === 'md' ? 'fz-dock-phone' : 'fz-dock-handheld')}>
+    <nav aria-label={label} className={cx('fz-dock', hideFrom === 'md' ? 'fz-dock-phone' : 'fz-dock-handheld')} data-mini={mini.on ? '' : undefined}
+      onClickCapture={(e) => {
+        // A tap on the tucked bar opens it again rather than reloading the current tab.
+        if (mini.on && box.current?.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); mini.expand(); }
+      }}>
       <div ref={box} role={mode === 'radio' ? 'radiogroup' : undefined} aria-label={mode === 'radio' ? 'תצוגה' : undefined}
         className="fz-glass fz-dock-items" data-dragging={drag ? '' : undefined}
         style={{ ['--fz-dock-n' as string]: n }}

@@ -29,8 +29,19 @@ export function pressScale(width: number, height: number): number {
   return 0.94;
 }
 
-const PRESS_IN = { duration: 110, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' as const };
-const SPRING_OUT = { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' };
+/** Floating glass controls (the tab bar's action, a bar's back button) swell under the finger, as
+ *  Liquid Glass does on iOS 26; everything else sinks. */
+export const GLASS_PRESSABLE = '.fz-glass, .fz-navback';
+export const GLASS_PRESS_SCALE = 1.08;
+
+/** How far a pressed control moves: glass swells, everything else sinks by its size. */
+export function scaleFor(el: Element, width: number, height: number): number {
+  return el.matches(GLASS_PRESSABLE) ? GLASS_PRESS_SCALE : pressScale(width, height);
+}
+
+const PRESS_IN = { duration: 120, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' as const };
+// A settled spring with a small overshoot, like UIKit's: alive without bouncing.
+const SPRING_OUT = { duration: 380, easing: 'cubic-bezier(0.25, 1.25, 0.5, 1)' };
 const MIN_HOLD_MS = 90;
 const MOVE_CANCEL_PX = 10;
 
@@ -58,7 +69,7 @@ export function installPressFeedback(doc: Document = document): () => void {
     if (!el || el.closest('[data-no-press]')) return;
     release();
     const r = el.getBoundingClientRect();
-    const scale = pressScale(r.width, r.height);
+    const scale = scaleFor(el, r.width, r.height);
     current = { el, hold: el.animate([{ scale: '1' }, { scale: String(scale) }], PRESS_IN), start: performance.now(), scale, x: e.clientX, y: e.clientY };
   };
   const onMove = (e: PointerEvent) => {

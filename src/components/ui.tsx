@@ -41,7 +41,7 @@ export const buttonClass = (variant: Variant = 'primary', size: Size = 'md', ext
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2',
     'disabled:opacity-50 disabled:pointer-events-none',
     // Finger-sized on touch screens (44 px, Apple/WCAG target size); compact with a mouse.
-    'fz-tap',
+    'fz-tap fz-ui-btn',
     variants[variant],
     sizes[size],
     extra,

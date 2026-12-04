@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRESSABLE, pressScale, tapHaptic } from './press';
+import { GLASS_PRESS_SCALE, PRESSABLE, pressScale, scaleFor, tapHaptic } from './press';
 
 describe('tap feedback', () => {
   it('sinks small controls more than wide ones and cards least', () => {
@@ -8,6 +8,14 @@ describe('tap feedback', () => {
     expect(pressScale(340, 52)).toBe(0.97);
     expect(pressScale(360, 200)).toBe(0.985);
     expect(pressScale(44, 44)).toBeLessThan(pressScale(120, 44));
+  });
+
+  it('swells floating glass controls under the finger and sinks the rest', () => {
+    const el = (classes: string[]) => ({ matches: (sel: string) => sel.split(',').some((p) => classes.includes(p.trim())) }) as unknown as Element;
+    expect(scaleFor(el(['.fz-glass']), 62, 62)).toBe(GLASS_PRESS_SCALE);
+    expect(scaleFor(el(['.fz-navback']), 44, 44)).toBe(GLASS_PRESS_SCALE);
+    expect(GLASS_PRESS_SCALE).toBeGreaterThan(1);
+    expect(scaleFor(el(['button']), 44, 44)).toBe(0.88);
   });
 
   it('covers buttons, links and ARIA controls but never disabled buttons', () => {
