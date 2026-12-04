@@ -62,9 +62,9 @@ export function RemindersSheet({ venueId, today, canAct, onClose, load = reminde
         <p className="hs-muted text-sm">
           כל כפתור פותח וואטסאפ עם הודעה מוכנה לאורח. ההודעה יוצאת רק כשלוחצים &quot;שליחה&quot; בוואטסאפ, מהמספר של המקום.
         </p>
-        {rowError && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{rowError}</p>}
+        {rowError && <p role="alert" className="hs-note" data-tone="error">{rowError}</p>}
         {error ? (
-          <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+          <div role="alert" className="hs-note p-3" data-tone="error">
             {error} <button type="button" onClick={() => void refresh()} className="ms-1 font-semibold underline">ניסיון נוסף</button>
           </div>
         ) : !data ? (
@@ -83,7 +83,7 @@ export function RemindersSheet({ venueId, today, canAct, onClose, load = reminde
                   <p className="truncate font-semibold text-[var(--hs-ink)]">{r.guestName}</p>
                   <p className="hs-muted text-xs">
                     {r.party === 1 ? 'סועד אחד' : `${r.party} סועדים`}
-                    {r.status === 'pending_approval' && <> · <span className="font-medium text-amber-800">ממתינה לאישור</span></>}
+                    {r.status === 'pending_approval' && <> · <span className="hs-text-error font-medium">ממתינה לאישור</span></>}
                   </p>
                   {r.remindedAt && (
                     <p className="whitespace-nowrap text-xs font-medium text-[var(--hs-seated)]">

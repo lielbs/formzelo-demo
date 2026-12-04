@@ -87,3 +87,74 @@ html.fz-dark {
   --fz-bar-a: 0.72;
 }
 html.fz-dark :is(.fz, .fz-light, .fz-phone-frame) { color-scheme: light; }
+
+/*
+ * Warm depth (2026-12) — staff screens only (html.fz-staff, set by useStaffSurface in
+ * src/tables/theme.tsx). Warm paper and warm graphite in place of the cold iOS greys, so the working
+ * surfaces have presence without colour. Elevation still goes up in lightness in dark mode
+ * (page 11 → surface 26 → raised 33 → lines 48). Text stays >= 4.5:1 on every step.
+ * Public pages never carry fz-staff; brand previews inside staff screens get their own values back
+ * (the .fz / .fz-light / .fz-phone-frame rule above, and .fz-guest below).
+ */
+html.fz-staff:not(.fz-dark) {
+  --fz-cloud: 244 242 239;
+  --fz-cloud-100: 251 250 248;
+  --fz-cloud-200: 230 226 221;
+  --fz-cloud-300: 212 207 200;
+  --fz-ink: 28 26 24;
+  --fz-ink-muted: 89 84 79;
+  --fz-ink-soft: 110 104 98;
+  --fz-hairline: 40 30 20;
+  --fz-side-bg: 250 249 247;
+  --fz-bar-bg: 251 250 248;
+}
+html.fz-dark.fz-staff {
+  --fz-cloud: 12 11 10;
+  --fz-cloud-100: 36 33 30;
+  --fz-cloud-200: 52 48 44;
+  --fz-cloud-300: 74 69 63;
+  --fz-surface: 28 26 24;
+  --fz-ink: 240 237 233;
+  --fz-ink-muted: 172 165 157;
+  --fz-ink-soft: 140 133 125;
+  --fz-midnight: 64 60 56;
+  --fz-side-bg: 20 19 17;
+  --fz-bar-bg: 12 11 10;
+}
+/* Guest-page previews inside staff screens keep the public look. */
+html.fz-staff:not(.fz-dark) .fz-guest {
+  --fz-cloud: 242 242 247; --fz-cloud-100: 251 251 252; --fz-cloud-200: 231 231 235; --fz-cloud-300: 212 212 218;
+  --fz-ink: 23 25 31; --fz-ink-muted: 84 88 99; --fz-ink-soft: 104 109 120; --fz-hairline: 23 25 31;
+}
+html.fz-dark.fz-staff .fz-guest {
+  --fz-cloud: 0 0 0; --fz-cloud-100: 30 32 38; --fz-cloud-200: 48 51 59; --fz-cloud-300: 70 74 84; --fz-surface: 28 28 30;
+  --fz-ink: 236 237 241; --fz-ink-muted: 165 170 181; --fz-ink-soft: 134 139 151; --fz-midnight: 62 66 77;
+}
+
+/*
+ * State colours (2026-12): one hue per reservation state, the same in lists, details, tabs, the
+ * waitlist and the floor map. Always paired with a shape and words (never colour alone):
+ *   expected  amber  ○ hollow     arrived  teal  ◐ half     seated  blue  ● full
+ *   attention red    ◆ diamond    done     grey  — dash     warning (a clock running out) orange
+ * Muted on purpose; small text keeps >= 4.5:1 on the surfaces of its theme.
+ */
+:root {
+  --fz-state-expected: #8a5a00;
+  --fz-state-arrived: #0f766e;
+  --fz-state-seated: #1f5fc4;
+  --fz-state-attention: #b42318;
+  --fz-state-done: #8e8e93;
+  --fz-state-warn: #b54708;
+  --fz-accent-strong: rgb(var(--fz-orange-700));
+  --fz-on-accent-strong: #ffffff;
+}
+html.fz-dark {
+  --fz-state-expected: #e2ad57;
+  --fz-state-arrived: #53c4b2;
+  --fz-state-seated: #7eaaff;
+  --fz-state-attention: #ff7d70;
+  --fz-state-done: #8e8e93;
+  --fz-state-warn: #fb9a5b;
+  --fz-accent-strong: #e2774c;
+  --fz-on-accent-strong: #1a0c06;
+}

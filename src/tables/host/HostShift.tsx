@@ -14,7 +14,7 @@ import { filterCount, inTile, isDone, matchesFilters, matchesQuery, NO_FILTERS, 
 import { bucketOf, BUCKET_HE, deriveTableStates, seatedProgress, type Bucket } from '../domain/status';
 import { addDays, currentServiceDate, dateInTz, formatDate, formatDateShort, timeInTz } from '../domain/time';
 import type { ShiftReservation } from '../domain/types';
-import { ThemeButton } from '../theme';
+import { ThemeButton, useStaffSurface } from '../theme';
 import { Segmented } from '../ui';
 import { AutoAssign } from './AutoAssign';
 import { DetailPanel, type Selection } from './DetailPanel';
@@ -49,6 +49,7 @@ function ConnectionBadge({ connection, lastSync }: { connection: Connection; las
 }
 
 export function HostShift() {
+  useStaffSurface();
   const { venueId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => new Date());
@@ -239,7 +240,7 @@ export function HostShift() {
             </button>
           )}
           <ThemeButton />
-          <Button size="lg" icon={Plus} onClick={() => setQuickAdd('phone')} disabled={!canAct} className="hidden h-11 md:inline-flex">הוספה</Button>
+          <Button size="lg" variant="accent" icon={Plus} onClick={() => setQuickAdd('phone')} disabled={!canAct} className="hidden h-11 md:inline-flex">הוספה</Button>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 px-3 py-2 sm:flex-nowrap sm:px-4" role="group" aria-label="בחירת תאריך ומשמרת">
           <Button variant="ghost" size="sm" icon={ChevronRight} aria-label="יום קודם" onClick={() => setDate(addDays(shownDate, -1))} className="h-11 w-11 shrink-0 rounded-full px-0" />
@@ -273,12 +274,12 @@ export function HostShift() {
           </div>
         </div>
         {connection === 'offline' && (
-          <p role="alert" className="border-t border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-800">
+          <p role="alert" className="hs-note font-medium" data-tone="error" data-band>
             אין חיבור לאינטרנט. מה שמוצג נכון לשעה <bdi dir="ltr">{lastSync ? timeInTz(lastSync, shift.venue.timezone) : '—'}</bdi>. פעולות מושבתות עד שהחיבור יחזור — שום דבר לא נשלח בינתיים.
           </p>
         )}
         {stale && <div className="hs-progress" role="progressbar" aria-label="טוען את היום שנבחר" />}
-        {closed && !stale && <p className="border-t border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">היום מסומן כסגור להזמנות{closed.note ? ` (${closed.note})` : ''}. הזמנות קיימות מוצגות למטה.</p>}
+        {closed && !stale && <p className="hs-note" data-tone="warn" data-band>היום מסומן כסגור להזמנות{closed.note ? ` (${closed.note})` : ''}. הזמנות קיימות מוצגות למטה.</p>}
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-3 pt-3 sm:px-4">

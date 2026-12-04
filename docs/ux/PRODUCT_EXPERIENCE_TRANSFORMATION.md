@@ -119,9 +119,13 @@ derive from them (dark values stay explicit). Rules adopted:
   out of few = light segmented control (`.fz-seg`, Tables `Segmented`); disabled = neutral fill
   with soft text (`.fz-btn-off`), never a faded colour block.
   Drop shadows only for things that float (sheets, menus, dock).
-- **Colour = meaning.** Shift states: attention `--hs-attention` (red), upcoming (slate), arrived
-  (orange), seated (green), done (grey). Orange is otherwise reserved for the primary action and
-  selection. Status is always a small shape **plus words**.
+- **Colour = meaning** (revised 2026-12, "warm depth"). Shared state tokens `--fz-state-*`
+  (src/theme/tokens.css), used by lists, details, tabs, the waitlist, the floor map and the
+  dashboard: expected amber ○, arrived teal ◐, seated / occupied blue ●, attention red ◆, done grey —,
+  plus a separate warning orange for clocks running out. Status is always a shape **plus words**.
+  The brand orange is the `accent` button: one main action per screen (create, or the decision in
+  a details sheet); everything else is ink or grey. Staff screens (`html.fz-staff`) use warm
+  neutrals; public pages and brand previews keep their own.
 - **Typography:** figures 22–24 px semibold tabular; row titles 15–16 px semibold; meta 13 px muted;
   section headers 13 px muted with the key value (hour) in 15 px ink.
 - **Components:** `StatStrip` (figures in one surface), `Tabs` (underline tabs with counts),

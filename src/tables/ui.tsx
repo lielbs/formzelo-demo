@@ -269,7 +269,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[], cacheName?: st
 
 export function Hint({ children, icon: Icon = Sparkles, tone = 'neutral' }: { children: ReactNode; icon?: LucideIcon; tone?: 'neutral' | 'warn' }) {
   return (
-    <div className={cx('flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm', tone === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-cloud-200 bg-cloud text-ink-muted')}>
+    <div className={cx('flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm', tone === 'warn' ? 'fz-note-warn' :'border-cloud-200 bg-cloud text-ink-muted')}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>

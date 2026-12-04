@@ -91,7 +91,7 @@ function WaitlistRow({ e, shift, now, canAct, onDone, labels }: { e: WaitlistEnt
       {e.status === 'offered' && e.offerExpiresAt && (
         <p className="mt-2 rounded-lg bg-[var(--hs-accent-soft)] px-3 py-1.5 text-sm">שולחן {held} שמור להם · <Countdown until={e.offerExpiresAt} now={now} /></p>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="hs-text-error mt-2 text-sm">{error}</p>}
       {canAct && (
         <div className="mt-3 grid gap-2">
           {later && e.desiredTime && e.status === 'waiting' && (

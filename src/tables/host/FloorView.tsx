@@ -158,7 +158,7 @@ export function FloorView({ shift, states, now, selection, assigning, canAct, on
             <Smartphone className="hs-rotate-icon h-4 w-4" aria-hidden /> סובבו את הטלפון למפה רחבה
           </p>
         )}
-        {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="hs-note" data-tone="error">{error}</p>}
         {/* While the whole room shows, one finger scrolls the page (pan-y); zoomed in, it moves the map. */}
         <div ref={boxRef} dir="ltr" className={cx('hs-floor-box relative', full && 'min-h-0 flex-1', zoomed && 'cursor-grab active:cursor-grabbing')}
           style={{ height: full ? undefined : inPage, touchAction: zoomed ? 'none' : 'pan-y' }}>

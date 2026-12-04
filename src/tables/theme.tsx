@@ -61,6 +61,23 @@ export function useStaffTheme() {
   return t;
 }
 
+/** How many mounted screens are staff screens (the app shell, the host shift). */
+let staffUsers = 0;
+
+/**
+ * Marks the document as a staff screen (html.fz-staff) while mounted: the warm working surfaces in
+ * src/theme/tokens.css apply only there. Public pages (booking, waitlist, menus, forms) never get it,
+ * so they keep the business's own brand.
+ */
+export function useStaffSurface() {
+  useEffect(() => {
+    const html = document.documentElement;
+    staffUsers++;
+    html.classList.add('fz-staff');
+    return () => { staffUsers--; if (staffUsers <= 0) { staffUsers = 0; html.classList.remove('fz-staff'); } };
+  }, []);
+}
+
 const LABELS: Record<'he' | 'en', Record<ThemePref, string>> = {
   he: { system: 'לפי המכשיר', light: 'בהירה', dark: 'כהה' },
   en: { system: 'Device', light: 'Light', dark: 'Dark' },

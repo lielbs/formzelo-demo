@@ -7,29 +7,34 @@
  * WCAG AA contrast (text ≥ 4.5:1 on its surface, UI boundaries ≥ 3:1).
  */
 
+/*
+ * Table states follow the reservation state colours (src/theme/tokens.css): reserved soon = expected
+ * (amber, ◔), occupied = seated (blue, ●). Free is a quiet outline (○); cleaning and out of use are
+ * neutral and carry a pattern and a symbol (≈ stripes, × cross), so no state depends on colour alone.
+ */
 :root {
   --fz-floor-bg: rgb(var(--fz-cloud-100));
   --fz-floor-grid: rgb(var(--fz-cloud-200));
   --fz-floor-focus: #e96b3d;
-  --fz-floor-candidate: #0369a1;
+  --fz-floor-candidate: #3f3a35;
   --fz-t-ready-fill: #ffffff;
   /* A free table is quiet (neutral outline); colour is kept for tables that need attention. */
-  --fz-t-ready-stroke: #7b8696;
-  --fz-t-ready-text: #1e2935;
-  --fz-t-soon-fill: #eff6ff;
-  --fz-t-soon-stroke: #0369a1;
-  --fz-t-soon-text: #0c4a6e;
-  --fz-t-occ-fill: #2f7263;
-  --fz-t-occ-stroke: #1e4f45;
+  --fz-t-ready-stroke: #847b72;
+  --fz-t-ready-text: #2a2622;
+  --fz-t-soon-fill: #fbf1df;
+  --fz-t-soon-stroke: #a16207;
+  --fz-t-soon-text: #6b4300;
+  --fz-t-occ-fill: #2b5fb3;
+  --fz-t-occ-stroke: #1d4689;
   --fz-t-occ-text: #ffffff;
-  --fz-t-clean-fill: #fef3c7;
-  --fz-t-clean-line: #f59e0b;
-  --fz-t-clean-stroke: #b45309;
-  --fz-t-clean-text: #78350f;
-  --fz-t-off-fill: #e8eaee;
-  --fz-t-off-line: #c3c8d0;
-  --fz-t-off-stroke: #5b6675;
-  --fz-t-off-text: #3d4654;
+  --fz-t-clean-fill: #f3eee6;
+  --fz-t-clean-line: #d8cab4;
+  --fz-t-clean-stroke: #8c7a5e;
+  --fz-t-clean-text: #4f4330;
+  --fz-t-off-fill: #ebe8e4;
+  --fz-t-off-line: #c9c3bb;
+  --fz-t-off-stroke: #6b645c;
+  --fz-t-off-text: #45403a;
 }
 
 .fz-guest {
@@ -40,27 +45,27 @@
 html.fz-dark {
   color-scheme: dark;
   --brand: #f08a62;
-  --fz-floor-bg: #121922;
-  --fz-floor-grid: #1f2a36;
+  --fz-floor-bg: #141210;
+  --fz-floor-grid: #26221e;
   --fz-floor-focus: #f59e72;
-  --fz-floor-candidate: #7cc4f0;
-  --fz-t-ready-fill: #1a2330;
-  --fz-t-ready-stroke: #7d8899;
-  --fz-t-ready-text: #e8edf2;
-  --fz-t-soon-fill: #10283a;
-  --fz-t-soon-stroke: #7cc4f0;
-  --fz-t-soon-text: #cfe9fb;
-  --fz-t-occ-fill: #2f8f78;
-  --fz-t-occ-stroke: #8fe0c9;
+  --fz-floor-candidate: #e8e2da;
+  --fz-t-ready-fill: #221f1c;
+  --fz-t-ready-stroke: #8f867c;
+  --fz-t-ready-text: #efe9e2;
+  --fz-t-soon-fill: #33270f;
+  --fz-t-soon-stroke: #e2ad57;
+  --fz-t-soon-text: #f6dfb2;
+  --fz-t-occ-fill: #2c4f8c;
+  --fz-t-occ-stroke: #9dbcff;
   --fz-t-occ-text: #ffffff;
-  --fz-t-clean-fill: #3a2c0c;
-  --fz-t-clean-line: #a16207;
-  --fz-t-clean-stroke: #f5c66b;
-  --fz-t-clean-text: #fde68a;
-  --fz-t-off-fill: #262f3b;
-  --fz-t-off-line: #3a4656;
-  --fz-t-off-stroke: #94a3b8;
-  --fz-t-off-text: #cbd5e1;
+  --fz-t-clean-fill: #2c271f;
+  --fz-t-clean-line: #4d4436;
+  --fz-t-clean-stroke: #c2b08f;
+  --fz-t-clean-text: #ece2cf;
+  --fz-t-off-fill: #2a2724;
+  --fz-t-off-line: #3d3833;
+  --fz-t-off-stroke: #a39b91;
+  --fz-t-off-text: #d6cfc6;
 }
 
 html.fz-dark .fz-guest {
@@ -74,7 +79,7 @@ html.fz-dark .fz-guest {
  * Only Tables-specific pieces stay here. */
 html.fz-dark .fz-input,
 html.fz-dark .ui-select { background-color: rgb(var(--fz-cloud)); color: rgb(var(--fz-ink)); border-color: rgb(var(--fz-cloud-300)); }
-html.fz-dark .ui-select { background-color: #121922; color: #e8edf2; border-color: #3d4a59; }
+html.fz-dark .ui-select { background-color: #1c1a18; color: #efe9e2; border-color: #4a443e; }
 html.fz-dark .shadow-lift { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 40px rgba(0, 0, 0, 0.55); }
 
 /* ---------- Charts ---------- */

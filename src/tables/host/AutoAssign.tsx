@@ -43,7 +43,7 @@ export function AutoAssign({ shift, onClose, onDone }: { shift: Shift; onClose: 
       {failed.length > 0 ? (
         <div role="alert" className="grid gap-2">
           <p className="font-medium">חלק מההזמנות לא שובצו, כי המצב השתנה בינתיים:</p>
-          <ul className="list-inside list-disc text-sm text-red-800">{failed.map((f) => <li key={f}>{f}</li>)}</ul>
+          <ul className="hs-text-error list-inside list-disc text-sm">{failed.map((f) => <li key={f}>{f}</li>)}</ul>
         </div>
       ) : proposals.length === 0 ? (
         <p className="text-sm text-ink-muted">{unplaced.length ? 'אין כרגע שולחן פנוי מתאים להזמנות שעוד בלי שולחן.' : 'לכל ההזמנות כבר יש שולחן.'}</p>
@@ -65,7 +65,7 @@ export function AutoAssign({ shift, onClose, onDone }: { shift: Shift; onClose: 
             ))}
           </ul>
           {unplaced.length > 0 && (
-            <p className="text-sm text-amber-800">אין שולחן פנוי מתאים ל: {unplaced.map((r) => `${r.guestName} (${r.time})`).join(', ')}. אפשר לחבר שולחנות או לשבץ ידנית.</p>
+            <p className="hs-text-warn text-sm">אין שולחן פנוי מתאים ל: {unplaced.map((r) => `${r.guestName} (${r.time})`).join(', ')}. אפשר לחבר שולחנות או לשבץ ידנית.</p>
           )}
         </div>
       )}

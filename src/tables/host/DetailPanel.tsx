@@ -57,7 +57,7 @@ export function DetailPanel({ shift, selection, selected, states, now, canAct, o
   );
 }
 
-function ActionButton({ label, icon, onClick, busy, variant = 'secondary', disabled, primary }: { label: string; icon: typeof Ban; onClick: () => void; busy: boolean; variant?: 'primary' | 'secondary' | 'danger' | 'dark'; disabled?: boolean; primary?: boolean }) {
+function ActionButton({ label, icon, onClick, busy, variant = 'secondary', disabled, primary }: { label: string; icon: typeof Ban; onClick: () => void; busy: boolean; variant?: 'accent' | 'secondary' | 'danger' | 'dark'; disabled?: boolean; primary?: boolean }) {
   return <Button variant={variant} icon={icon} loading={busy} disabled={disabled} onClick={onClick} className={cx('w-full', primary ? 'h-14 text-[16px]' : 'h-12')}>{label}</Button>;
 }
 
@@ -139,21 +139,21 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
   // One primary action for the state the booking is in; the rest is secondary or tucked away.
   let primary: ReactNode = null;
   if (r.status === 'pending_approval') {
-    primary = <ActionButton primary label="אישור ההזמנה" icon={CheckCircle2} variant="primary" busy={busy === 'approve'} onClick={() => act('approve', () => decidePending(r.id, 'approve', r.lockVersion), `${r.guestName}: אושרה`)} />;
+    primary = <ActionButton primary label="אישור ההזמנה" icon={CheckCircle2} variant="accent" busy={busy === 'approve'} onClick={() => act('approve', () => decidePending(r.id, 'approve', r.lockVersion), `${r.guestName}: אושרה`)} />;
   } else if (open && r.tableIds.length === 0) {
-    primary = <ActionButton primary label="שיבוץ שולחן" icon={Sparkles} variant="primary" busy={false} onClick={() => onAssign(r)} />;
+    primary = <ActionButton primary label="שיבוץ שולחן" icon={Sparkles} variant="accent" busy={false} onClick={() => onAssign(r)} />;
   } else if (open && canSeatNow(r, now)) {
-    primary = <ActionButton primary label={`הושבה בשולחן ${tables}`} icon={CheckCircle2} variant="primary" busy={busy === 'seat'} onClick={() => t('seat', `הושבו בשולחן ${tables}`)} />;
+    primary = <ActionButton primary label={`הושבה בשולחן ${tables}`} icon={CheckCircle2} variant="accent" busy={busy === 'seat'} onClick={() => t('seat', `הושבו בשולחן ${tables}`)} />;
   } else if (open) {
     // Seating opens 3 hours before the booking (the server refuses earlier): show it, with when.
     primary = (
       <div className="grid gap-1.5">
-        <ActionButton primary label={`הושבה בשולחן ${tables}`} icon={CheckCircle2} variant="primary" busy={false} disabled onClick={() => undefined} />
+        <ActionButton primary label={`הושבה בשולחן ${tables}`} icon={CheckCircle2} variant="accent" busy={false} disabled onClick={() => undefined} />
         <p className="hs-muted text-xs">ההושבה נפתחת ב־<bdi dir="ltr">{opensAt}</bdi>{far ? ' ביום ההזמנה' : ''} — 3 שעות לפני ההזמנה.</p>
       </div>
     );
   } else if (r.status === 'seated') {
-    primary = <ActionButton primary label="סיום הביקור — השולחן מתפנה" icon={CheckCircle2} variant="primary" busy={busy === 'complete'} onClick={() => t('complete', 'סיימו')} />;
+    primary = <ActionButton primary label="סיום הביקור — השולחן מתפנה" icon={CheckCircle2} variant="accent" busy={busy === 'complete'} onClick={() => t('complete', 'סיימו')} />;
   }
   const secondary: ReactNode[] = [];
   if (r.status === 'confirmed') secondary.push(<ActionButton key="arrive" label="הגיעו (ממתינים לשולחן)" icon={LogIn} busy={busy === 'arrive'} onClick={() => t('arrive', 'הגיעו')} />);
@@ -165,12 +165,12 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
   if (['pending_approval', 'confirmed', 'arrived'].includes(r.status)) quiet.push(<QuietAction key="cancel" danger label="ביטול ההזמנה" icon={Ban} onClick={() => setConfirm('cancel')} />);
   if (['arrived', 'seated', 'no_show', 'completed', 'cancelled'].includes(r.status)) quiet.push(<QuietAction key="undo" label="ביטול הפעולה האחרונה" icon={Undo2} busy={busy === 'undo'} onClick={() => t('undo', 'הפעולה האחרונה בוטלה')} />);
   if (confirm) quiet.push(
-    <div key="confirm" className="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-red-900">
+    <div key="confirm" className="hs-note mt-2 p-3" data-tone="error">
       <p className="text-sm font-medium">
         {confirm === 'cancel' ? 'לבטל את ההזמנה? השולחן ישתחרר מיד.' : confirm === 'no_show' ? 'לסמן שלא הגיעו? השולחן ישתחרר, וזה יירשם בהיסטוריה של האורח.' : 'לדחות את הבקשה?'}
       </p>
       <label htmlFor="act-reason" className="mt-2 block text-xs font-medium">סיבה (רשות)</label>
-      <input id="act-reason" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} className="fz-input mt-1 h-11 w-full rounded-xl border border-red-200 bg-white px-3 text-sm text-ink" />
+      <input id="act-reason" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} className="fz-input mt-1 h-11 w-full rounded-xl border border-cloud-300 bg-white px-3 text-sm text-ink" />
       <div className="mt-2 flex gap-2">
         <Button variant="danger" loading={!!busy} onClick={() => confirm === 'reject'
           ? act('reject', () => decidePending(r.id, 'reject', r.lockVersion, reason || undefined), `${r.guestName}: נדחתה`)
@@ -202,7 +202,7 @@ function ReservationDetailView({ r, shift, now, canAct, onDone, onAssign }: {
       {!live && <p className="hs-final">ההזמנה במצב סופי: {STATUS_HE[r.status]}.</p>}
 
       {error && (
-        <div role="alert" className={cx('rounded-xl border px-3 py-2 text-sm', error.conflict ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-red-200 bg-red-50 text-red-800')}>
+        <div role="alert" className="hs-note" data-tone={error.conflict ? 'warn' : 'error'}>
           {error.conflict ? <><span className="font-semibold">שונה על ידי איש צוות אחר. </span>{`המצב העדכני: ${STATUS_HE[r.status]}. בדקו ונסו שוב אם צריך.`}</> : error.text}
         </div>
       )}
@@ -314,7 +314,7 @@ function TableDetail({ shift, tableId, states, now, canAct, onDone, onSelect }: 
         <h2 className="text-xl font-semibold">שולחן {table.label}</h2>
         <p className="text-sm text-ink-muted"><bdi dir="ltr">{table.minCovers}–{table.maxCovers}</bdi> מקומות · {shift.zones.find((z) => z.id === table.zoneId)?.name} · <span className="font-medium text-ink">{TABLE_STATE_HE[live.state]}</span>{table.opReason ? ` (${table.opReason})` : ''}</p>
       </div>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="hs-text-error text-sm">{error}</p>}
       {canAct && (() => {
         const walk = walkInWindow(shift, tableId, live.state, now, shift.services[0]?.durationMinutes ?? 90);
         return (
@@ -394,7 +394,7 @@ function QuickEdit({ r, venueId, date, busy, onEdit }: {
       </div>
       {open && (
         <div role="group" aria-label="שעות פנויות לקבוצה הזו" className="flex flex-wrap gap-2">
-          {loadError ? <p className="text-sm text-red-700">לא הצלחנו לטעון את השעות הפנויות.</p>
+          {loadError ? <p className="hs-text-error text-sm">לא הצלחנו לטעון את השעות הפנויות.</p>
             : !times ? <p className="hs-muted text-sm">טוען שעות פנויות…</p>
             : times.length === 0 ? <p className="hs-muted text-sm">אין שעה פנויה אחרת היום לקבוצה בגודל הזה.</p>
             : times.map((t) => (

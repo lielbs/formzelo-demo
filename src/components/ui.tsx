@@ -16,7 +16,7 @@ import { useSheetDrag, type Detent } from '../lib/useSheetDrag';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark' | 'success' | 'tinted';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark' | 'success' | 'tinted' | 'accent';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
@@ -28,6 +28,8 @@ const variants: Record<Variant, string> = {
   danger: 'bg-white text-red-700 shadow-[0_0_0_1px_rgba(185,28,28,0.25)] hover:bg-red-50',
   // Confirming something (approve, seat, done): green, the colour of "ready" everywhere in the app.
   success: 'fz-btn-success text-white shadow-sm',
+  // The brand orange, kept for the one main action of a screen (create, or the decision in a details sheet).
+  accent: 'fz-btn-accent',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg',
